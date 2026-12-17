@@ -1,0 +1,14 @@
+import fs from "fs"; import {feature, mesh} from "topojson-client"; import {geoEquirectangular, geoPath} from "d3-geo";
+const topo=JSON.parse(fs.readFileSync("node_modules/world-atlas/countries-110m.json"));
+const fc=feature(topo,topo.objects.countries); fc.features=fc.features.filter(f=>f.id!=="010");
+const W=1400,H=760;
+const proj=geoEquirectangular().rotate([-155,0]).fitExtent([[10,10],[W-10,H-10]],fc);
+const path=geoPath(proj).digits(0);
+const R={hq:["410"],ap:["392","156","158","496","398","417","860","762","356","764","116","608","458","360","036","554"],na:["840","124","484"],sa:["170","076"],eu:["826","276","792","643"]};
+const reg={}; for(const [r,ids] of Object.entries(R)) ids.forEach(i=>reg[i]=r);
+const dots=[["eu",-1.5,52.5],["eu",10,51],["eu",35,39],["eu",100,61],["ap",68,48],["ap",64,41.5],["ap",75,41.5],["ap",71,38.8],["ap",104,46.8],["ap",104,35],["hq",127.8,36.3],["ap",138.5,36.5],["ap",121,23.7],["ap",114.2,22.3],["ap",78.9,22.5],["ap",101,15.5],["ap",105,12.5],["ap",122,12.5],["ap",102,4],["ap",103.8,1.35],["ap",113.9,-0.8],["ap",134,-25],["ap",172.5,-41.5],["na",-100,56],["na",-98,39],["na",-102,23.6],["sa",-74,4.5],["sa",-52,-10]];
+const [[bx0,by0],[bx1,by1]]=path.bounds(fc);
+let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Math.floor(bx0-6)} ${Math.floor(by0-6)} ${Math.ceil(bx1-bx0+12)} ${Math.ceil(by1-by0+12)}" id="wmapsvg">`;
+s+=`<g class="land">`+fc.features.map(f=>`<path${reg[f.id]?` data-r="${reg[f.id]}"`:""} d="${path(f)}"/>`).join("")+`</g>`;
+s+=`<g class="dots">`+dots.map(([r,lo,la])=>{const [x,y]=proj([lo,la]);return `<circle data-r="${r}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r==="hq"?7:4.5}"/>`}).join("")+`</g></svg>`;
+fs.writeFileSync("/home/user/atomy-family/dashboard/public/worldmap.svg",s); console.log(s.length);

@@ -827,7 +827,7 @@ Object.assign(TEXT.ko, {
   evTitle: "제목", evDate: "날짜", evTime: "시작 시간", evLen: "시간(분)", evWith: "만날 사람", evWhere: "장소", evNote: "메모", nobody: "없음",
   calBlocked: "캘린더가 안 보이면 이 브라우저에서 구글에 로그인돼 있는지 확인하거나 '구글 캘린더 열기'를 누르세요.",
   newNote: "새 메모", searchNotes: "메모 검색", untitled: "제목 없음", noteTitle: "제목", noteBody: "내용을 쓰세요. 자동으로 저장돼요.", pin: "고정", unpin: "고정 해제", saved: "저장됨", saving: "저장 중…", noNotes: "아직 메모가 없어요.",
-  newsGlobal: "세계 뉴스 (영어)", newsKo: "한국 뉴스", refresh: "새로고침", noNews: "뉴스를 불러오지 못했어요. 잠시 후 새로고침 해주세요.", newsFrom: "Google 뉴스에서 '애터미 / Atomy'로 찾은 기사예요.",
+  newsGlobal: "세계 뉴스 (영어)", newsKo: "한국 뉴스", refresh: "새로고침", noNews: "뉴스를 불러오지 못했어요. 잠시 후 새로고침 해주세요.", newsFrom: "Google 뉴스에서 '애터미 / Atomy'로 찾은 기사예요.", worldTitle: "애터미 세계 지사", mapHint: "지역에 마우스를 올리거나 눌러보세요.", seeMap: "↓ 애터미 세계 지사 지도", r_hq: "본사", r_ap: "아시아·태평양", r_na: "북미", r_sa: "중남미", r_eu: "유럽",
 });
 Object.assign(TEXT.en, {
   qr: "QR code", calendar: "Calendar", notesTab: "Notes", atomy: "About Atomy", news: "News",
@@ -841,7 +841,7 @@ Object.assign(TEXT.en, {
   evTitle: "Title", evDate: "Date", evTime: "Start time", evLen: "Length (min)", evWith: "Meeting with", evWhere: "Place", evNote: "Notes", nobody: "Nobody",
   calBlocked: "If the calendar doesn't show, check you're signed in to Google in this browser, or tap “Open Google Calendar”.",
   newNote: "New note", searchNotes: "Search notes", untitled: "Untitled", noteTitle: "Title", noteBody: "Write here. It saves automatically.", pin: "Pin", unpin: "Unpin", saved: "Saved", saving: "Saving…", noNotes: "No notes yet.",
-  newsGlobal: "Worldwide news (English)", newsKo: "Korean news", refresh: "Refresh", noNews: "Couldn't load news. Please refresh in a moment.", newsFrom: "Articles found on Google News for “Atomy / 애터미”.",
+  newsGlobal: "Worldwide news (English)", newsKo: "Korean news", refresh: "Refresh", noNews: "Couldn't load news. Please refresh in a moment.", newsFrom: "Articles found on Google News for “Atomy / 애터미”.", worldTitle: "Atomy around the world", mapHint: "Hover over or tap a region.", seeMap: "↓ Atomy world map", r_hq: "HQ", r_ap: "Asia-Pacific", r_na: "North America", r_sa: "Central & South America", r_eu: "Europe",
 });
 
 // --- contact cards (.vcf) ---
@@ -1048,7 +1048,42 @@ async function renderNews() {
       h("div", { class: "main" }, h("div", { style: "font-weight:600" }, n.title), h("div", { class: "muted small" }, [n.source, when(n.date)].filter(Boolean).join(" · ")))))));
   }
   if (!any) box.append(h("p", { class: "muted" }, T("noNews")));
+  box.append(h("p", { style: "text-align:center;margin-top:24px" }, h("button", { class: "small", onclick: () => $("#mapzone").scrollIntoView({ behavior: "smooth" }) }, T("seeMap"))));
 }
+
+// ---------- world map under the news ----------
+const REGION_COUNTRIES = {
+  hq: { ko: ["대한민국 (본사)"], en: ["South Korea (headquarters)"] },
+  ap: { ko: ["일본", "중국", "대만", "홍콩", "몽골", "카자흐스탄", "키르기스스탄", "우즈베키스탄", "타지키스탄", "인도", "태국", "캄보디아", "필리핀", "말레이시아", "싱가포르", "인도네시아", "호주", "뉴질랜드"],
+        en: ["Japan", "China", "Taiwan", "Hong Kong", "Mongolia", "Kazakhstan", "Kyrgyzstan", "Uzbekistan", "Tajikistan", "India", "Thailand", "Cambodia", "Philippines", "Malaysia", "Singapore", "Indonesia", "Australia", "New Zealand"] },
+  na: { ko: ["미국", "캐나다", "멕시코"], en: ["United States", "Canada", "Mexico"] },
+  sa: { ko: ["콜롬비아", "브라질"], en: ["Colombia", "Brazil"] },
+  eu: { ko: ["영국", "독일", "튀르키예", "러시아"], en: ["United Kingdom", "Germany", "Türkiye", "Russia"] },
+};
+let worldSvg = null;
+async function renderMapZone() {
+  const z = $("#mapzone"); z.hidden = state.tab !== "news"; $("#main").style.opacity = "";
+  if (z.hidden) return;
+  if (worldSvg == null) worldSvg = await fetch("worldmap.svg").then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  let cur = null;
+  const map = h("div", { class: "wmap", "data-on": "" }); map.innerHTML = worldSvg;
+  const info = h("div", { class: "wmapinfo" });
+  const btns = h("div", { class: "regions" });
+  const on = (r) => {
+    cur = r; map.dataset.on = r || "";
+    btns.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.r === r));
+    info.textContent = r ? REGION_COUNTRIES[r][lang].join(" · ") : T("mapHint");
+  };
+  for (const r of ["hq", "ap", "na", "sa", "eu"]) btns.append(h("button", { "data-r": r, onmouseenter: () => on(r), onfocus: () => on(r), onclick: () => on(r) }, T("r_" + r)));
+  btns.addEventListener("mouseleave", () => on(null));
+  z.innerHTML = ""; z.append(h("h2", {}, T("worldTitle")), btns, info, map); on(null);
+}
+// Fade the news panel as the map scrolls into view
+addEventListener("scroll", () => {
+  const z = $("#mapzone"); if (z.hidden) return;
+  const p = Math.min(1, Math.max(0, 1 - z.getBoundingClientRect().top / innerHeight));
+  $("#main").style.opacity = String(1 - p * 0.85);
+}, { passive: true });
 
 // ---------- shell ----------
 function render() {
@@ -1061,6 +1096,7 @@ function render() {
     if (nNew) b.append(h("span", { class: "tabbadge" }, nNew)); b.classList.toggle("active", b.dataset.tab === state.tab);
   });
   const main = $("#main"); main.innerHTML = ""; main.classList.remove("wide");
+  renderMapZone();
   (({ tree: renderTree, contacts: renderContacts, send: renderSend, qr: renderQr, calendar: renderCalendar, notes: renderNotes, atomy: renderAtomy, news: renderNews })[state.tab] || renderTree)();
 }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
