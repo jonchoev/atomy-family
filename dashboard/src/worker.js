@@ -40,7 +40,7 @@ async function route(request, env, url, email) {
 
   if (resource === "me") return json({ email });
 
-  if (resource === "news" && method === "GET") return json(await atomyNews(url.searchParams.has("fresh")));
+  if (resource === "news" && method === "GET") return json(await atomyNews(url.searchParams.has("fresh"), db));
   if (resource === "seminars" && method === "GET") return atomySeminars(url, idRaw === "day");
 
   if (resource === "members" || resource === "contacts" || resource === "notes") {
@@ -95,7 +95,7 @@ async function route(request, env, url, email) {
 
   if (resource === "settings") {
     if (method === "GET") {
-      const { results } = await db.prepare("SELECT key, value FROM settings").all();
+      const { results } = await db.prepare("SELECT key, value FROM settings WHERE substr(key, 1, 6) != 'cache_'").all();
       return json(Object.fromEntries(results.map((r) => [r.key, r.value])));
     }
     if (method === "PUT") {
@@ -189,18 +189,34 @@ async function publicRoute(request, env, url) {
 }
 
 // ---- Atomy news from Google News (English worldwide + Korean), cached for 30 minutes ----
-async function atomyNews(fresh) {
+// Google News sometimes refuses requests from one Cloudflare data center but not another (that is why it could
+// work on a phone and fail on a computer). Failures are never cached, each feed is tried twice, and the last
+// good result is kept in D1 so the news box is never empty just because Google said no this time.
+async function atomyNews(fresh, db) {
   const feeds = [
     ["en", "https://news.google.com/rss/search?q=Atomy&hl=en-US&gl=US&ceid=US:en"],
     ["ko", "https://news.google.com/rss/search?q=%EC%95%A0%ED%84%B0%EB%AF%B8&hl=ko&gl=KR&ceid=KR:ko"],
   ];
-  const out = {};
-  await Promise.all(feeds.map(async ([key, feed]) => {
-    try {
-      const r = await fetch(feed, { cf: { cacheTtl: fresh ? 0 : 1800, cacheEverything: true } });
-      out[key] = r.ok ? parseRss(await r.text()).slice(0, 25) : [];
-    } catch { out[key] = []; }
-  }));
+  const get = async (feed) => {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch(feed, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": fresh || i ? 0 : 1800, "300-599": 0 } } });
+        if (r.ok) { const items = parseRss(await r.text()).slice(0, 25); if (items.length) return items; }
+      } catch {}
+    }
+    return null;
+  };
+  const got = await Promise.all(feeds.map(([, feed]) => get(feed)));
+  let saved = {};
+  try { const row = await db.prepare("SELECT value FROM settings WHERE key = 'cache_news'").first(); if (row) saved = JSON.parse(row.value); } catch {}
+  const out = {}; let changed = false;
+  feeds.forEach(([key], i) => {
+    if (got[i]) { out[key] = got[i]; if (JSON.stringify(got[i]) !== JSON.stringify(saved[key])) changed = true; }
+    else out[key] = saved[key] || [];
+  });
+  if (changed) {
+    try { await db.prepare("INSERT INTO settings (key, value) VALUES ('cache_news', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(out)).run(); } catch {}
+  }
   return out;
 }
 // ---- Atomy seminar schedule (the same public data global.atomy.com's seminar calendar uses), cached 3 hours ----
