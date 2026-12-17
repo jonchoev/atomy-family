@@ -192,6 +192,7 @@ async function publicRoute(request, env, url) {
 // Google News sometimes refuses requests from one Cloudflare data center but not another (that is why it could
 // work on a phone and fail on a computer). Failures are never cached, each feed is tried twice, and the last
 // good result is kept in D1 so the news box is never empty just because Google said no this time.
+// Each try gives up after 5 seconds, because from some data centers Google just never answers.
 async function atomyNews(fresh, db) {
   const feeds = [
     ["en", "https://news.google.com/rss/search?q=Atomy&hl=en-US&gl=US&ceid=US:en"],
@@ -200,7 +201,7 @@ async function atomyNews(fresh, db) {
   const get = async (feed) => {
     for (let i = 0; i < 2; i++) {
       try {
-        const r = await fetch(feed, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": fresh || i ? 0 : 1800, "300-599": 0 } } });
+        const r = await fetch(feed, { signal: AbortSignal.timeout(5000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": fresh || i ? 0 : 1800, "300-599": 0 } } });
         if (r.ok) { const items = parseRss(await r.text()).slice(0, 25); if (items.length) return items; }
       } catch {}
     }

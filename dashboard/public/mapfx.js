@@ -12,7 +12,9 @@ const easeOutBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1,
 function mapFx() {
   mapFxQueued = false;
   const z = document.getElementById("mapzone"), bg = document.getElementById("bgfx"), main = document.getElementById("main");
-  if (z.hidden) { bg.style.transform = bg.style.filter = main.style.opacity = main.style.transform = ""; return; }
+  if (z.hidden) { bg.style.transform = bg.style.filter = main.style.opacity = main.style.transform = main.style.minHeight = ""; return; }
+  // Keep the map section below the first screen, even while the news is still loading or failed to load.
+  main.style.minHeight = "calc(100vh - 150px)";
   // Progress is tied to how far you have scrolled, so the top of the page always shows the news,
   // even on a tall screen where the map is already peeking in at the bottom.
   const zoneTop = z.getBoundingClientRect().top + scrollY;
@@ -38,6 +40,8 @@ function mapFx() {
 addEventListener("scroll", () => { if (!mapFxQueued) { mapFxQueued = true; requestAnimationFrame(mapFx); } }, { passive: true });
 addEventListener("resize", () => requestAnimationFrame(mapFx));
 // The news loads after the page, which moves the map down: recheck whenever the page height changes.
+// app.js rebuilds the map section's contents; style the new pieces right away so they never flash.
+new MutationObserver(() => mapFx()).observe(document.getElementById("mapzone"), { childList: true });
 new ResizeObserver(() => { if (!mapFxQueued) { mapFxQueued = true; requestAnimationFrame(mapFx); } }).observe(document.body);
 requestAnimationFrame(mapFx);
 })();
