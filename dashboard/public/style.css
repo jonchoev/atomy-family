@@ -236,3 +236,34 @@ main { transform-origin: 50% 0; will-change: transform, opacity; }
 #secnav button.on::after { width: 28px; }
 @media (max-width: 900px) { #secnav { background: rgba(0,70,130,.45); border-radius: 10px 0 0 10px; padding: 6px 6px 6px 0; gap: 2px; } #secnav button { font-size: 0; gap: 0; padding: 8px 0 8px 12px; } #secnav button::after { width: 10px; height: 3px; border-radius: 2px; } #secnav button.on::after { width: 22px; } }
 @media print { #secnav { display: none !important; } }
+/* 분석 / Analysis tab */
+.stcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 14px; }
+.stcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; }
+.stnum { font-size: 28px; font-weight: 800; color: #0079b8; line-height: 1.2; }
+.sth { margin: 22px 0 10px; }
+.stleghead { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.stleghead .l { color: #0091d5; } .stleghead .r { color: #f4511e; }
+.stleg { margin: 8px 0; }
+.stleglabel { font-size: 14px; color: #555; margin-bottom: 3px; }
+.stlegbar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: #eee; font-size: 13px; font-weight: 700; color: #fff; }
+.stlegbar span { display: flex; align-items: center; padding: 0 8px; min-width: fit-content; white-space: nowrap; }
+.stlegbar .l { background: #0091d5; } .stlegbar .r { background: #f4511e; justify-content: flex-end; }
+.sttrend { display: flex; gap: 6px; align-items: flex-end; height: 170px; padding-top: 6px; }
+.stcol { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.stcolnum { font-size: 12px; font-weight: 700; height: 18px; }
+.stcolbar { flex: 1; width: 100%; max-width: 34px; display: flex; flex-direction: column; justify-content: flex-end; }
+.stcolbar i, .stkey i { display: block; }
+.stcolbar .l, .stkey .l { background: #0091d5; } .stcolbar .r, .stkey .r { background: #f4511e; }
+.stcolbar i:first-child { border-radius: 4px 4px 0 0; }
+.stcolm { font-size: 12px; color: #666; margin-top: 4px; }
+.stkey { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.stkey i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.sttablewrap { overflow-x: auto; margin-top: 10px; }
+.sttable { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+.sttable th { text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--line); cursor: pointer; user-select: none; font-size: 13px; color: #555; }
+.sttable th.on { color: #0079b8; }
+.sttable td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sttable td.pv, .sttable td.team, .sttable td.teamActive, .sttable td.teamPv { text-align: right; font-variant-numeric: tabular-nums; }
+.sttable td.name { font-weight: 600; }
+.card input[type=search] { width: 100%; box-sizing: border-box; }
+@media (max-width: 600px) { .stcards { grid-template-columns: repeat(2, 1fr); } .stnum { font-size: 24px; } .sttrend { gap: 3px; } }
