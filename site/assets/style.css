@@ -17,3 +17,7 @@ ul.details { padding-left: 20px; }
 .grid a { display: block; background: #fff; padding: 14px 16px; border-radius: 12px; color: var(--ink); text-decoration: none; }
 .back { color: var(--muted); font-size: 14px; }
 @media print { .langs, .back { display: none; } }
+.buy.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); margin-top: 10px; }
+.sponsor { background: #fff; border-radius: 14px; padding: 18px; text-align: center; margin: 16px 0; }
+.sponsor .num { font-size: 32px; font-weight: 700; letter-spacing: 1px; margin: 6px 0 10px; }
+.sponsor button { border: 1px solid #d2d2d7; background: #fff; border-radius: 999px; padding: 8px 18px; font-size: 16px; cursor: pointer; }

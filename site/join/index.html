@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Atomy</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <div class="langs" id="langs"></div>
+  <h1 id="title">Become a member</h1>
+  <div class="sponsor">
+    <div id="label">Sponsor number</div>
+    <div class="num" id="num">…</div>
+    <button id="copy">Copy</button>
+  </div>
+  <p class="summary" id="how"></p>
+  <div id="buttons"></div>
+</main>
+<script src="../assets/i18n.js"></script>
+<script>
+(async () => {
+  const [products, join] = await Promise.all([
+    loadProducts("../"),
+    fetch("../join.json", { cache: "no-cache" }).then(r => r.json()),
+  ]);
+  const langs = products.settings.languages;
+  const num = join.sponsorNumber;
+  document.getElementById("num").textContent = num;
+  let lang;
+  document.getElementById("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(num); } catch (e) {}
+    document.getElementById("copy").textContent = (UI[lang] || UI.en).copied;
+  };
+  function render(l) {
+    lang = l; const ui = UI[l] || UI.en;
+    document.documentElement.lang = l;
+    langBar(document.getElementById("langs"), langs, l, render);
+    document.getElementById("title").textContent = ui.join;
+    document.getElementById("label").textContent = ui.sponsor + (join.sponsorName ? ` · ${join.sponsorName}` : "");
+    document.getElementById("copy").textContent = ui.copy;
+    document.getElementById("how").textContent = ui.joinHow;
+    const box = document.getElementById("buttons"); box.innerHTML = "";
+    let first = true;
+    for (const c of products.settings.countries) {
+      const url = join.signupLinks[c]; if (!url) continue;
+      const a = document.createElement("a"); a.className = first ? "buy" : "buy secondary";
+      a.href = url; a.rel = "noopener"; a.textContent = `${ui.signup} (${ui[c] || c.toUpperCase()})`;
+      box.appendChild(a); first = false;
+    }
+  }
+  render(pickLang(langs));
+})();
+</script>
+</body>
+</html>

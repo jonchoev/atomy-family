@@ -35,6 +35,14 @@ def main() -> None:
         )
         print(f"{p['id']}: {url}")
 
+    # Sign-up QR code: always points at /join/, whose sponsor number lives in join.json.
+    join_url = f"{base}/join/"
+    jq = segno.make(join_url, error="m")
+    jq.save(QR_DIR / "join.svg", scale=8, border=2)
+    jq.save(QR_DIR / "join.png", scale=12, border=2)
+    cards.insert(0, '<figure><img src="join.svg" alt="Sign-up QR code"><figcaption><b>회원가입</b><br>Sign up</figcaption></figure>')
+    print(f"join: {join_url}")
+
     (QR_DIR / "index.html").write_text(
         """<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

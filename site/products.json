@@ -1,14 +1,26 @@
 {
   "settings": {
     "siteUrl": "https://jonchoev.github.io/atomy-family",
-    "atomyCountry": "us",
-    "languages": ["en", "ko", "zh", "es", "ja"]
+    "languages": [
+      "en",
+      "ko",
+      "zh",
+      "es",
+      "ja"
+    ],
+    "countries": [
+      "us",
+      "kr"
+    ]
   },
   "products": [
     {
       "id": "sample-toner",
       "placeholder": true,
-      "atomyUrl": "https://www.atomy.com/us/",
+      "links": {
+        "us": "https://www.atomy.com/us/",
+        "kr": "https://kr.atomy.com/"
+      },
       "image": "",
       "price": "",
       "name": {
@@ -26,11 +38,31 @@
         "ja": "レイアウト確認用のサンプルです。実際の商品情報はアトミ公式サイトから取得します。"
       },
       "details": {
-        "en": ["Size: —", "How to use: —", "Key ingredients: —"],
-        "ko": ["용량: —", "사용법: —", "주요 성분: —"],
-        "zh": ["规格：—", "使用方法：—", "主要成分：—"],
-        "es": ["Tamaño: —", "Modo de uso: —", "Ingredientes clave: —"],
-        "ja": ["容量：—", "使い方：—", "主な成分：—"]
+        "en": [
+          "Size: —",
+          "How to use: —",
+          "Key ingredients: —"
+        ],
+        "ko": [
+          "용량: —",
+          "사용법: —",
+          "주요 성분: —"
+        ],
+        "zh": [
+          "规格：—",
+          "使用方法：—",
+          "主要成分：—"
+        ],
+        "es": [
+          "Tamaño: —",
+          "Modo de uso: —",
+          "Ingredientes clave: —"
+        ],
+        "ja": [
+          "容量：—",
+          "使い方：—",
+          "主な成分：—"
+        ]
       }
     }
   ]

@@ -1,0 +1,9 @@
+{
+  "_note": "When someone new joins the family line, change sponsorNumber below. Every printed sign-up QR code will use the new number right away.",
+  "sponsorNumber": "00000000",
+  "sponsorName": "",
+  "signupLinks": {
+    "us": "https://www.atomy.com/us/",
+    "kr": "https://kr.atomy.com/"
+  }
+}

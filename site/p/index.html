@@ -44,7 +44,15 @@
       for (const d of items) { const li = document.createElement("li"); li.textContent = d; ul.appendChild(li); }
       content.appendChild(ul);
     }
-    const a = document.createElement("a"); a.className = "buy"; a.href = p.atomyUrl; a.rel = "noopener"; a.textContent = ui.buy; content.appendChild(a);
+    // One button per country link, in the order set in settings.countries (US first).
+    let first = true;
+    for (const c of data.settings.countries) {
+      const url = (p.links || {})[c];
+      if (!url) continue;
+      const a = document.createElement("a"); a.className = first ? "buy" : "buy secondary";
+      a.href = url; a.rel = "noopener"; a.textContent = `${ui.buy} (${ui[c] || c.toUpperCase()})`;
+      content.appendChild(a); first = false;
+    }
     const n = document.createElement("p"); n.className = "note"; n.textContent = ui.note; content.appendChild(n);
   }
   render(pickLang(langs));
