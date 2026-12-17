@@ -24,7 +24,7 @@ renderNews = async function () {
     h("div", { class: "main" }, h("div", { style: "font-weight:600" }, n.title), h("div", { class: "muted small" }, [n.source, when(n.date)].filter(Boolean).join(" · ")))))));
   else box.append(h("p", { class: "muted" }, T("noNews")));
   if (items.length > NEWS_SHOWN) box.append(h("p", { style: "text-align:center;margin-top:14px" },
-    h("button", { onclick: () => { state.newsAll = !state.newsAll; render(); } }, state.newsAll ? "▲ " + T("lessNews") : "▼ " + T("moreNews") + ` (${items.length - NEWS_SHOWN})`)));
+    h("button", { onclick: () => { const collapsing = state.newsAll; state.newsAll = !state.newsAll; render(); if (collapsing) scrollTo({ top: 0, behavior: "instant" }); } }, state.newsAll ? "▲ " + T("lessNews") : "▼ " + T("moreNews") + ` (${items.length - NEWS_SHOWN})`)));
   box.append(h("p", { style: "text-align:center;margin-top:24px" }, h("button", { class: "small", onclick: () => $("#mapzone").scrollIntoView({ behavior: "smooth" }) }, T("seeMap"))));
 };
 
