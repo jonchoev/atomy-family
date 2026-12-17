@@ -1,10 +1,22 @@
 :root { --green: #1a7f4b; --ink: #1d1d1f; --muted: #6e6e73; --line: #e3e3e0; --bg: #f7f7f5; --warn: #b3261e; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--ink); background: var(--bg); font-size: 17px; line-height: 1.5; }
-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
-nav { display: flex; gap: 6px; flex: 1; }
-nav button { flex: 1; border: 0; background: transparent; padding: 10px 6px; border-radius: 10px; font-size: 16px; font-weight: 600; color: var(--muted); cursor: pointer; }
-nav button.active { background: var(--ink); color: #fff; }
+/* Atomy-style header: white brand bar, then a blue menu ribbon */
+:root { --atomy: #12409a; --atomy-dark: #0c2f73; }
+header#top { position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.brandbar { background: #fff; border-bottom: 1px solid var(--line); }
+.brand-in, .ribbon-in { max-width: 1320px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; }
+.brand-in { justify-content: space-between; height: 58px; }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.logo { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: var(--atomy); font-family: "Helvetica Neue", Arial, sans-serif; }
+.brand-sub { font-size: 14px; color: var(--muted); font-weight: 600; border-left: 1px solid var(--line); padding-left: 12px; }
+.langbtn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 14px; cursor: pointer; }
+.ribbon { background: var(--atomy); }
+.ribbon-in { gap: 4px; }
+.ribbon button { border: 0; background: transparent; color: rgba(255,255,255,.82); font-size: 16px; font-weight: 600; padding: 13px 22px; cursor: pointer; border-bottom: 3px solid transparent; }
+.ribbon button:hover { color: #fff; background: rgba(255,255,255,.08); }
+.ribbon button.active { color: #fff; background: var(--atomy-dark); border-bottom-color: #fff; }
+@media (max-width: 600px) { .brand-in { height: 50px; } .logo { font-size: 24px; } .brand-sub { font-size: 12px; } .ribbon-in { padding: 0; } .ribbon button { flex: 1; padding: 12px 4px; font-size: 15px; } }
 main { max-width: 760px; margin: 0 auto; padding: 18px 14px 80px; }
 h2 { font-size: 22px; margin: 4px 0 14px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
@@ -55,7 +67,7 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 :root { --lt: #2f6fdf; --lt-bg: #eef4ff; --rt: #d9730d; --rt-bg: #fff3e6; }
 main.wide { max-width: 1280px; }
 .dwrap { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media (min-width: 1100px) { .dwrap { grid-template-columns: 430px 1fr; } .dside { position: sticky; top: 70px; align-self: start; } }
+@media (min-width: 1100px) { .dwrap { grid-template-columns: 430px 1fr; } .dside { position: sticky; top: 120px; align-self: start; } }
 .dside input { margin-bottom: 8px; }
 .namelist { background: #fff; border: 1px solid var(--line); border-radius: 12px; max-height: calc(100vh - 150px); overflow: auto; padding: 4px; }
 @media (max-width: 1099px) { .namelist { max-height: 340px; } }

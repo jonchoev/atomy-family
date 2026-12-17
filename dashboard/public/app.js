@@ -3,7 +3,7 @@
 
 const TEXT = {
   ko: {
-    tree: "가계도", contacts: "연락처", send: "메시지", other: "English",
+    tree: "가계도", contacts: "연락처", send: "메시지", other: "English", brandSub: "패밀리 대시보드",
     signupNow: "지금 신규 가입 번호", noSignup: "아직 설정되지 않았어요. 아래 가계도에서 사람을 골라 '가입 번호로 지정'을 눌러주세요.",
     addTop: "맨 위 사람 추가", addUnder: "아래에 추가", edit: "수정", del: "삭제", makeCurrent: "가입 번호로 지정", current: "현재 가입 번호",
     name: "이름", memberNo: "회원번호", leg: "위치", left: "왼쪽", right: "오른쪽", none: "없음", joined: "가입일", notes: "메모",
@@ -17,7 +17,7 @@ const TEXT = {
     topPerson: "맨 위", leftEndShort: "왼쪽 끝", rightEndShort: "오른쪽 끝", openSpot: "빈 자리", goUp: "위로", levels: "단계", fit: "맞춤", viewFromHere: "여기서부터 보기", more: "자세히 / 수정", leftTeam: "왼쪽 팀", rightTeam: "오른쪽 팀", checkShort: "확인 필요", moreBelow: "아래 더 있음 (누르면 이동)", viewDiagram: "그림", wholeTree: "전체", copyNo: "번호 복사", zoomOutAll: "전체 트리 보기", sideL: "왼", sideR: "오", viewList: "목록", signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
   },
   en: {
-    tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어",
+    tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어", brandSub: "Family dashboard",
     signupNow: "Current sign-up number", noSignup: "Not set yet. Pick a person in the tree below and tap “Use for sign-ups”.",
     addTop: "Add top person", addUnder: "Add below", edit: "Edit", del: "Delete", makeCurrent: "Use for sign-ups", current: "Sign-up number",
     name: "Name", memberNo: "Member number", leg: "Side", left: "Left", right: "Right", none: "None", joined: "Joined", notes: "Notes",
@@ -801,6 +801,7 @@ function renderSending(main) {
 function render() {
   document.documentElement.lang = lang;
   $("#langBtn").textContent = T("other");
+  $("#brandSub").textContent = T("brandSub");
   document.querySelectorAll("#tabs button").forEach((b) => {
     b.textContent = T(b.dataset.tab); b.classList.toggle("active", b.dataset.tab === state.tab);
   });

@@ -9,13 +9,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <nav id="tabs">
-    <button data-tab="tree"></button>
-    <button data-tab="contacts"></button>
-    <button data-tab="send"></button>
+<header id="top">
+  <div class="brandbar">
+    <div class="brand-in">
+      <div class="brand"><span class="logo">Atomy</span><span class="brand-sub" id="brandSub"></span></div>
+      <button id="langBtn" class="langbtn"></button>
+    </div>
+  </div>
+  <nav id="tabs" class="ribbon">
+    <div class="ribbon-in">
+      <button data-tab="tree"></button>
+      <button data-tab="contacts"></button>
+      <button data-tab="send"></button>
+    </div>
   </nav>
-  <button id="langBtn" class="ghost small"></button>
 </header>
 <main id="main"></main>
 <div id="toast" hidden></div>
