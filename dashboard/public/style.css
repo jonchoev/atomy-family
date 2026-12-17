@@ -141,7 +141,8 @@ label.inline select { width: auto; padding: 5px 8px; }
 .lg-check { display: inline-block; width: 16px; height: 16px; border-radius: 4px; background: #fde4e4; border: 2px solid #d32f2f; color: #d32f2f; font-size: 10px; line-height: 12px; text-align: center; font-weight: 700; }
 
 /* Page background: Atomy world map, with the content on a soft panel so text stays readable */
-body { background: #00a1e4 url("bg.svg") center top / cover fixed no-repeat; }
+body { background: #00a1e4; }
+#bgfx { position: fixed; inset: 0; z-index: -1; background: #00a1e4 url("bg.svg") center top / cover no-repeat; transform-origin: 50% 78%; will-change: transform; pointer-events: none; }
 main { background: rgba(247,247,245,.94); border-radius: 16px; margin-top: 18px; margin-bottom: 24px; padding-bottom: 40px; box-shadow: 0 6px 24px rgba(0,40,80,.18); }
 @media (max-width: 600px) { main { margin: 0; border-radius: 0; } }
 /* Ribbon with many tabs: one line that scrolls sideways on small screens */
@@ -176,8 +177,9 @@ h3 { margin: 0 0 10px; font-size: 18px; }
 @media print { header#top, .noprint, #toast { display: none !important; } body { background: #fff !important; } main { box-shadow: none !important; background: #fff !important; } .qrcard { break-inside: avoid; border: 1px solid #ccc; } }
 
 /* World map under the news */
-main { transition: opacity .15s linear; }
-#mapzone { min-height: 100vh; padding: 140px 14px 60px; text-align: center; scroll-margin-top: 0; background: linear-gradient(180deg, rgba(79,200,245,0) 0, #58caf5 240px, #7dd6f8 65%, #55c6f2); }
+main { transform-origin: 50% 0; will-change: transform, opacity; }
+#mapzone > * { will-change: transform, opacity; }
+#mapzone { min-height: 100vh; padding: 140px 14px 60px; text-align: center; scroll-margin-top: 0; background: transparent; }
 #mapzone > * { max-width: 1280px; margin-left: auto; margin-right: auto; }
 #mapzone h2 { color: #fff; font-size: 28px; text-shadow: 0 2px 10px rgba(0,60,110,.35); margin: 0 0 8px; }
 .regions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 20px 0 10px; }
@@ -190,8 +192,8 @@ main { transition: opacity .15s linear; }
 .wmap:not([data-on=""]) .dots circle { opacity: .2; }
 .wmap[data-on="hq"] .land path[data-r="hq"], .wmap[data-on="ap"] .land path[data-r="ap"], .wmap[data-on="na"] .land path[data-r="na"], .wmap[data-on="sa"] .land path[data-r="sa"], .wmap[data-on="eu"] .land path[data-r="eu"] { fill: #0a6fae; }
 .wmap[data-on="hq"] circle[data-r="hq"], .wmap[data-on="ap"] circle[data-r="ap"], .wmap[data-on="na"] circle[data-r="na"], .wmap[data-on="sa"] circle[data-r="sa"], .wmap[data-on="eu"] circle[data-r="eu"] { opacity: 1; fill: #fff; }
-@media (max-width: 600px) { #mapzone { min-height: 0; padding-top: 90px; } .regions { gap: 8px; } .regions button { min-width: 0; flex: 1 1 40%; padding: 12px 8px; font-size: 14px; } #mapzone h2 { font-size: 22px; } }
-@media print { #mapzone { display: none !important; } }
+@media (max-width: 600px) { #mapzone { min-height: 100vh; padding-top: 110px; } .regions { gap: 8px; } .regions button { min-width: 0; flex: 1 1 40%; padding: 12px 8px; font-size: 14px; } #mapzone h2 { font-size: 22px; } }
+@media print { #mapzone, #bgfx { display: none !important; } }
 
 /* Atomy seminar calendar */
 .semctl { gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
