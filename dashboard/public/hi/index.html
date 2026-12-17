@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Atomy</title>
+<style>
+  :root { --atomy: #00b5ef; --atomy-dark: #0093c9; --ink: #1d1d1f; --muted: #6e6e73; --line: #e3e3e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--ink); background: #eef7fc; font-size: 17px; line-height: 1.5; }
+  header { background: #fff; border-bottom: 4px solid var(--atomy); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  header img { height: 44px; }
+  .lang { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 14px; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px 14px 60px; }
+  .card { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,60,100,.08); }
+  h1 { font-size: 24px; margin: 0; } h2 { font-size: 19px; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn, button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 11px 16px; text-decoration: none; cursor: pointer; display: inline-block; }
+  .primary { background: var(--atomy); border-color: var(--atomy); color: #fff; font-weight: 700; }
+  .wide { width: 100%; text-align: center; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 15px; }
+  input, select, textarea { font: inherit; width: 100%; padding: 11px 12px; border: 1px solid #d2d2d7; border-radius: 10px; background: #fff; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .radios { display: flex; gap: 8px; flex-wrap: wrap; } .radios label { margin: 0; font-weight: 500; border: 1px solid #d2d2d7; border-radius: 10px; padding: 9px 12px; display: flex; gap: 6px; align-items: center; }
+  .radios input { width: auto; }
+  .hp { position: absolute; left: -5000px; }
+  .err { color: #b3261e; margin-top: 10px; }
+  .done { text-align: center; } .done .big { font-size: 46px; }
+</style>
+</head>
+<body>
+<header><img src="/hi/logo.webp" alt="Atomy" width="88" height="44"><button class="lang" id="langBtn"></button></header>
+<main id="main"></main>
+<script>
+"use strict";
+const TXT = {
+  ko: { other: "English", save: "📇 내 휴대폰 연락처에 저장", call: "전화", text: "문자", email: "이메일", kakao: "카카오톡 ID", copy: "복사", copied: "복사했어요. 카카오톡 → 친구 추가 → ID로 추가에 붙여넣으세요.",
+    formTitle: "연락처를 남겨주세요", formSub: "적어주시면 연락드릴게요.", first: "이름", last: "성", phone: "전화번호", mail: "이메일", kakaoId: "카카오톡 ID", atomy: "애터미 회원번호", optional: "(있으면)",
+    interest: "관심 있는 것", products: "제품", business: "사업", both: "둘 다", language: "편한 언어", note: "메모", send: "보내기", needName: "이름을 적어주세요.", needContact: "전화번호, 이메일, 카카오톡 ID 중 하나는 적어주세요.", fail: "보내지 못했어요. 잠시 후 다시 시도해주세요.",
+    thanks: "감사합니다!", thanksSub: "연락처를 받았어요. 곧 연락드릴게요." },
+  en: { other: "한국어", save: "📇 Save to my phone contacts", call: "Call", text: "Text", email: "Email", kakao: "KakaoTalk ID", copy: "Copy", copied: "Copied. In KakaoTalk: Add friend → by ID, then paste.",
+    formTitle: "Leave your contact info", formSub: "Fill this in and I'll get in touch.", first: "First name", last: "Last name", phone: "Phone", mail: "Email", kakaoId: "KakaoTalk ID", atomy: "Atomy member number", optional: "(if you have one)",
+    interest: "Interested in", products: "Products", business: "Business", both: "Both", language: "Preferred language", note: "Note", send: "Send", needName: "Please enter your name.", needContact: "Please enter a phone number, email or KakaoTalk ID.", fail: "Couldn't send. Please try again in a moment.",
+    thanks: "Thank you!", thanksSub: "Got your details. I'll be in touch soon." },
+};
+let lang = localStorage.getItem("hi-lang") || (/^ko/i.test(navigator.language) ? "ko" : "en");
+const T = (k) => TXT[lang][k];
+let card = null, sent = false, draft = {};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function render() {
+  document.documentElement.lang = lang;
+  document.getElementById("langBtn").textContent = T("other");
+  const c = card || {};
+  const name = [c.card_first, c.card_last].filter(Boolean).join(" ");
+  const tel = (c.card_phone || "").replace(/[^\d+]/g, "");
+  const top = name ? `<div class="card"><h1>${esc(name)}</h1><div class="muted">${esc(c.card_org || "Atomy")}</div>
+    <a class="btn primary wide" style="margin-top:14px" href="/hi/api/card.vcf">${T("save")}</a>
+    <div class="btns">${tel ? `<a class="btn" href="tel:${esc(tel)}">📞 ${T("call")}</a><a class="btn" href="sms:${esc(tel)}">💬 ${T("text")}</a>` : ""}
+      ${c.card_email ? `<a class="btn" href="mailto:${esc(c.card_email)}">✉️ ${T("email")}</a>` : ""}
+      ${c.card_kakao ? `<button id="kakaoBtn">${T("kakao")}: <b>${esc(c.card_kakao)}</b> · ${T("copy")}</button>` : ""}</div></div>` : "";
+  const form = sent ? `<div class="card done"><div class="big">🙏</div><h2>${T("thanks")}</h2><p class="muted">${T("thanksSub")}</p></div>` :
+    `<form class="card" id="f" novalidate><h2>${T("formTitle")}</h2><div class="muted">${T("formSub")}</div>
+      <div class="two"><div><label for="first">${T("first")}</label><input id="first" name="first" autocomplete="given-name"></div>
+        <div><label for="last">${T("last")}</label><input id="last" name="last" autocomplete="family-name"></div></div>
+      <label for="phone">${T("phone")}</label><input id="phone" name="phone" type="tel" autocomplete="tel">
+      <label for="email">${T("mail")}</label><input id="email" name="email" type="email" autocomplete="email">
+      <label for="kakao">${T("kakaoId")}</label><input id="kakao" name="kakao" autocapitalize="off">
+      <label for="atomy">${T("atomy")} <span class="opt">${T("optional")}</span></label><input id="atomy" name="atomy" inputmode="numeric">
+      <label>${T("interest")}</label><div class="radios">${["products", "business", "both"].map((v) => `<label><input type="radio" name="interest" value="${v}">${T(v)}</label>`).join("")}</div>
+      <label for="lang">${T("language")}</label><select id="lang" name="lang">${[["ko", "한국어"], ["en", "English"], ["zh", "中文"], ["es", "Español"], ["ja", "日本語"]].map(([v, l]) => `<option value="${v}"${v === lang ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <label for="note">${T("note")}</label><textarea id="note" name="note" rows="3"></textarea>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="err" id="err" hidden></div>
+      <button class="primary wide" style="margin-top:16px" type="submit">${T("send")}</button></form>`;
+  document.getElementById("main").innerHTML = top + form;
+  const k = document.getElementById("kakaoBtn");
+  if (k) k.onclick = () => { navigator.clipboard?.writeText(c.card_kakao); alertLine(T("copied")); };
+  const f = document.getElementById("f");
+  if (f) {
+    for (const [key, v] of Object.entries(draft)) { const el = f.elements[key]; if (el && el.type !== "radio" && v) el.value = v; else if (key === "interest" && v) f.querySelector(`input[value="${v}"]`).checked = true; }
+    f.oninput = () => { draft = Object.fromEntries(new FormData(f)); };
+    f.onsubmit = submit;
+  }
+}
+function alertLine(msg) { const k = document.getElementById("kakaoBtn"); if (k) k.insertAdjacentHTML("afterend", `<div class="muted" style="width:100%">${esc(msg)}</div>`); }
+async function submit(e) {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f)), err = document.getElementById("err");
+  const show = (m) => { err.textContent = m; err.hidden = false; };
+  if (!(data.first || "").trim() && !(data.last || "").trim()) return show(T("needName"));
+  if (![data.phone, data.email, data.kakao].some((v) => (v || "").trim())) return show(T("needContact"));
+  f.querySelector("button[type=submit]").disabled = true;
+  try {
+    const r = await fetch("/hi/api/hello", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(r.status);
+    sent = true; render(); scrollTo(0, 0);
+  } catch { f.querySelector("button[type=submit]").disabled = false; show(T("fail")); }
+}
+document.getElementById("langBtn").onclick = () => { lang = lang === "ko" ? "en" : "ko"; localStorage.setItem("hi-lang", lang); render(); };
+render();
+fetch("/hi/api/card").then((r) => r.json()).then((c) => { card = c; render(); }).catch(() => {});
+</script>
+</body>
+</html>

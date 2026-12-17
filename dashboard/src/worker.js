@@ -3,11 +3,18 @@
 // Every /api request must carry a valid Cloudflare Access login for an allowed email.
 
 const MEMBER_FIELDS = ["name", "member_number", "parent_id", "leg", "joined_on", "grade", "center", "needs_check", "notes"];
-const CONTACT_FIELDS = ["name", "grp", "phone", "email", "kakao_name", "preferred", "lang", "member_id", "notes"];
+const CONTACT_FIELDS = ["name", "grp", "phone", "email", "kakao_name", "preferred", "lang", "member_id", "notes", "member_number", "source", "is_new"];
+const NOTE_FIELDS = ["title", "body", "pinned"];
+// Business-card fields from settings that the public /hi page may show.
+const CARD_KEYS = ["card_first", "card_last", "card_phone", "card_email", "card_kakao", "card_org"];
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // /hi is the public page people reach by scanning Mom's QR code: no login there.
+    if (url.pathname.startsWith("/hi/api/")) {
+      try { return await publicRoute(request, env, url); } catch (e) { console.error(e); return json({ error: "Something went wrong" }, 500); }
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     const email = await authorize(request, env);
@@ -31,16 +38,18 @@ async function route(request, env, url, email) {
 
   if (resource === "me") return json({ email });
 
-  if (resource === "members" || resource === "contacts") {
+  if (resource === "news" && method === "GET") return json(await atomyNews(url.searchParams.has("fresh")));
+
+  if (resource === "members" || resource === "contacts" || resource === "notes") {
     const table = resource;
-    const fields = table === "members" ? MEMBER_FIELDS : CONTACT_FIELDS;
+    const fields = { members: MEMBER_FIELDS, contacts: CONTACT_FIELDS, notes: NOTE_FIELDS }[table];
     if (method === "GET" && !id) {
       const { results } = await db.prepare(`SELECT * FROM ${table} ORDER BY id`).all();
       return json(results);
     }
     if (method === "POST" && !id) {
       const body = pick(await request.json(), fields);
-      if (!body.name) return json({ error: "Name is required" }, 400);
+      if (table !== "notes" && !body.name) return json({ error: "Name is required" }, 400);
       const cols = Object.keys(body);
       const row = await db
         .prepare(`INSERT INTO ${table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")}) RETURNING *`)
@@ -52,8 +61,9 @@ async function route(request, env, url, email) {
       const body = pick(await request.json(), fields);
       const cols = Object.keys(body);
       if (!cols.length) return json({ error: "Nothing to update" }, 400);
+      const touch = table === "notes" ? ", updated_at = datetime('now')" : "";
       const row = await db
-        .prepare(`UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(",")} WHERE id = ? RETURNING *`)
+        .prepare(`UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(",")}${touch} WHERE id = ? RETURNING *`)
         .bind(...cols.map((c) => body[c]), id)
         .first();
       return row ? json(row) : json({ error: "Not found" }, 404);
@@ -127,6 +137,80 @@ async function route(request, env, url, email) {
   }
 
   return json({ error: "Not found" }, 404);
+}
+
+// ---- public page (/hi): her business card, and a form where people leave their details ----
+async function publicRoute(request, env, url) {
+  const db = env.DB;
+  const what = url.pathname.slice("/hi/api/".length);
+  if ((what === "card" || what === "card.vcf") && request.method === "GET") {
+    const { results } = await db.prepare(`SELECT key, value FROM settings WHERE key IN (${CARD_KEYS.map(() => "?").join(",")})`).bind(...CARD_KEYS).all();
+    const card = Object.fromEntries(results.map((r) => [r.key, r.value]));
+    if (what === "card") return json(card);
+    // A contact file: opening it on an iPhone or Android phone offers "Add to Contacts".
+    const esc = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+    const full = [card.card_first, card.card_last].filter(Boolean).join(" ");
+    const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${esc(card.card_last)};${esc(card.card_first)};;;`, `FN:${esc(full)}`];
+    if (card.card_org) lines.push(`ORG:${esc(card.card_org)}`);
+    if (card.card_phone) lines.push(`TEL;TYPE=CELL:${card.card_phone}`);
+    if (card.card_email) lines.push(`EMAIL:${card.card_email}`);
+    if (card.card_kakao) lines.push(`X-KAKAOTALK:${esc(card.card_kakao)}`, `NOTE:${esc("KakaoTalk ID: " + card.card_kakao)}`);
+    lines.push("END:VCARD");
+    return new Response(lines.join("\r\n") + "\r\n", { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": `attachment; filename="contact.vcf"`, "cache-control": "no-store" } });
+  }
+  if (what === "hello" && request.method === "POST") {
+    const b = await request.json().catch(() => ({}));
+    if (b.website) return json({ ok: true }); // hidden field only bots fill in
+    const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+    const first = clean(b.first, 60), last = clean(b.last, 60);
+    const phone = clean(b.phone, 40), email = clean(b.email, 120), kakao = clean(b.kakao, 60), atomy = clean(b.atomy, 30);
+    if (!first && !last) return json({ error: "name" }, 400);
+    if (!phone && !email && !kakao) return json({ error: "contact" }, 400);
+    // Korean names read family name first, without a space.
+    const korean = /[가-힣]/.test(first + last);
+    const name = korean ? `${last}${first}` : [first, last].filter(Boolean).join(" ");
+    // Simple flood guard: at most 30 sign-ups in any 10 minutes.
+    const recent = await db.prepare("SELECT COUNT(*) AS n FROM contacts WHERE source = 'qr' AND created_at > datetime('now', '-10 minutes')").first();
+    if (recent.n >= 30) return json({ error: "busy" }, 429);
+    const interest = ["products", "business", "both"].includes(b.interest) ? b.interest : "";
+    const lang = ["ko", "en", "zh", "es", "ja"].includes(b.lang) ? b.lang : "ko";
+    const notes = [interest && `관심: ${{ products: "제품", business: "사업", both: "제품+사업" }[interest]}`, clean(b.note, 500)].filter(Boolean).join("\n") || null;
+    await db
+      .prepare("INSERT INTO contacts (name, grp, phone, email, kakao_name, preferred, lang, notes, member_number, source, is_new) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'qr', 1)")
+      .bind(name, interest === "business" || interest === "both" ? "partner" : "consumer", phone || null, email || null, kakao || null,
+        kakao ? "kakao" : phone ? "imessage" : "email", lang, notes, atomy || null)
+      .run();
+    return json({ ok: true });
+  }
+  return json({ error: "Not found" }, 404);
+}
+
+// ---- Atomy news from Google News (English worldwide + Korean), cached for 30 minutes ----
+async function atomyNews(fresh) {
+  const feeds = [
+    ["en", "https://news.google.com/rss/search?q=Atomy&hl=en-US&gl=US&ceid=US:en"],
+    ["ko", "https://news.google.com/rss/search?q=%EC%95%A0%ED%84%B0%EB%AF%B8&hl=ko&gl=KR&ceid=KR:ko"],
+  ];
+  const out = {};
+  await Promise.all(feeds.map(async ([key, feed]) => {
+    try {
+      const r = await fetch(feed, { cf: { cacheTtl: fresh ? 0 : 1800, cacheEverything: true } });
+      out[key] = r.ok ? parseRss(await r.text()).slice(0, 25) : [];
+    } catch { out[key] = []; }
+  }));
+  return out;
+}
+function parseRss(xml) {
+  const tag = (s, t) => { const m = s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? decodeXml(m[1].replace(/^<!\[CDATA\[|\]\]>$/g, "")).trim() : ""; };
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => {
+    const source = tag(it, "source");
+    let title = tag(it, "title");
+    if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
+    return { title, link: tag(it, "link"), date: tag(it, "pubDate"), source };
+  }).filter((x) => x.title && /^https?:\/\//.test(x.link));
+}
+function decodeXml(s) {
+  return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, "&");
 }
 
 function pick(obj, fields) {

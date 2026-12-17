@@ -26,7 +26,20 @@ CREATE TABLE IF NOT EXISTS contacts (
   lang TEXT NOT NULL DEFAULT 'ko',
   member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
   notes TEXT,
+  member_number TEXT,          -- their Atomy member number, if they gave one
+  source TEXT,                 -- 'qr' when they filled in the form on the /hi page
+  is_new INTEGER NOT NULL DEFAULT 0, -- 1 until Mom has looked at it
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Mom's notes.
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT,
+  body TEXT,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 -- Small key/value settings, e.g. the current sign-up sponsor number.

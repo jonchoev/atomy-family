@@ -113,7 +113,9 @@ function formDialog(title, fields, values = {}) {
 
 // ---------- data ----------
 async function loadAll() {
-  [state.members, state.contacts, state.settings] = await Promise.all([api("members"), api("contacts"), api("settings")]);
+  let me;
+  [state.members, state.contacts, state.settings, me] = await Promise.all([api("members"), api("contacts"), api("settings"), api("me")]);
+  state.me = me.email;
 }
 
 // ---------- family tree ----------
@@ -659,6 +661,7 @@ const contactFields = () => [
   { key: "kakao_name", label: T("kakaoName") },
   { key: "phone", label: T("phone"), type: "tel" },
   { key: "email", label: T("email"), type: "email" },
+  { key: "member_number", label: T("atomyNo") },
   { key: "lang", label: T("lang"), options: [["ko", "한국어"], ["en", "English"], ["zh", "中文"], ["es", "Español"], ["ja", "日本語"]] },
   { key: "notes", label: T("notes"), type: "textarea" },
 ];
@@ -679,6 +682,14 @@ function renderContacts() {
     h("button", { class: "small primary", onclick: addContact }, "+ " + T("addContact"))));
   const search = h("input", { placeholder: T("search"), value: state.q, oninput: (e) => { state.q = e.target.value; drawList(); } });
   main.append(h("div", { class: "row", style: "margin-bottom:12px" }, filterBar(render), h("div", { style: "flex:1;min-width:160px" }, search)));
+  // People who filled in the form after scanning the QR code, until Mom marks them done.
+  const fresh = state.contacts.filter((c) => c.is_new);
+  if (fresh.length) main.append(h("div", { class: "card newbox" }, h("h3", {}, `🆕 ${T("newFromQr")} (${fresh.length})`),
+    fresh.map((c) => h("div", { class: "item" },
+      h("div", { class: "main" }, h("div", { style: "font-weight:600" }, c.name),
+        h("div", { class: "muted" }, [c.phone, c.email, c.kakao_name && `Kakao: ${c.kakao_name}`, c.member_number && `#${c.member_number}`, c.notes].filter(Boolean).join(" · "))),
+      h("button", { class: "small", onclick: () => downloadVcf(contactVcf(c), c.name) }, T("downloadVcf")),
+      h("button", { class: "small primary", onclick: async () => { Object.assign(c, await api("contacts/" + c.id, { method: "PUT", body: { is_new: 0 } })); render(); } }, "✓ " + T("seen"))))));
   const list = h("div", { class: "list" }); main.append(list);
   function drawList() {
     list.innerHTML = "";
@@ -689,6 +700,7 @@ function renderContacts() {
     for (const c of items) list.append(h("div", { class: "item" },
       h("div", { class: "main" }, h("div", { style: "font-weight:600" }, c.name),
         h("div", { class: "muted" }, [groupLabel(c.grp), T(c.preferred), c.phone, c.email].filter(Boolean).join(" · "))),
+      h("button", { class: "small ghost", title: T("downloadVcf"), onclick: () => downloadVcf(contactVcf(c), c.name) }, "📇"),
       h("button", { class: "small ghost", onclick: () => editContact(c) }, T("edit"))));
   }
   drawList();
@@ -802,16 +814,254 @@ function renderSending(main) {
   }
 }
 
+// ---------- more tabs: QR code, calendar, notes, about Atomy, news ----------
+Object.assign(TEXT.ko, {
+  qr: "QR코드", calendar: "일정", notesTab: "메모", atomy: "애터미", news: "뉴스",
+  myCard: "내 연락처 QR", myCardHelp: "상대방이 휴대폰 카메라로 찍으면 내 연락처를 바로 저장할 수 있어요 (아이폰, 안드로이드 모두).",
+  shareQr: "연락처 받기 QR", shareQrHelp: "상대방이 찍으면 이름, 전화번호, 이메일, 카카오톡 ID, 애터미 회원번호를 적는 페이지가 열려요. 적어 보내면 연락처 탭에 '새 연락처'로 들어와요. 그 페이지에서 내 연락처도 저장할 수 있어요.",
+  kakaoQr: "카카오톡 친구 추가 QR", kakaoQrHelp: "카카오톡 → 친구 탭 → 사람+ 아이콘 → QR코드 → 내 QR코드를 사진으로 저장한 뒤 여기에 올리세요. 상대방이 카카오톡 QR 스캔으로 찍으면 바로 친구 추가돼요. (안 되면 새로 저장해서 다시 올리세요.)",
+  uploadKakaoQr: "카카오톡 QR 사진 올리기", removeImg: "사진 지우기", editCard: "내 정보 수정", firstName: "이름", lastName: "성", kakaoId: "카카오톡 ID", org: "회사/직함",
+  print: "인쇄", downloadVcf: "휴대폰에 저장", openPage: "페이지 열어보기", copyLink: "링크 복사", fillCard: "먼저 '내 정보 수정'에서 전화번호나 이메일을 넣어주세요.",
+  newFromQr: "QR로 새로 들어온 연락처", seen: "확인", atomyNo: "애터미 회원번호",
+  calHelp: "구글 캘린더와 연결돼 있어요. 여기서 만든 일정은 구글 캘린더에 저장돼요.", newEvent: "새 일정 만들기", openGcal: "구글 캘린더 열기",
+  evTitle: "제목", evDate: "날짜", evTime: "시작 시간", evLen: "시간(분)", evWith: "만날 사람", evWhere: "장소", evNote: "메모", nobody: "없음",
+  calBlocked: "캘린더가 안 보이면 이 브라우저에서 구글에 로그인돼 있는지 확인하거나 '구글 캘린더 열기'를 누르세요.",
+  newNote: "새 메모", searchNotes: "메모 검색", untitled: "제목 없음", noteTitle: "제목", noteBody: "내용을 쓰세요. 자동으로 저장돼요.", pin: "고정", unpin: "고정 해제", saved: "저장됨", saving: "저장 중…", noNotes: "아직 메모가 없어요.",
+  newsGlobal: "세계 뉴스 (영어)", newsKo: "한국 뉴스", refresh: "새로고침", noNews: "뉴스를 불러오지 못했어요. 잠시 후 새로고침 해주세요.", newsFrom: "Google 뉴스에서 '애터미 / Atomy'로 찾은 기사예요.",
+});
+Object.assign(TEXT.en, {
+  qr: "QR code", calendar: "Calendar", notesTab: "Notes", atomy: "About Atomy", news: "News",
+  myCard: "My contact QR", myCardHelp: "People scan this with their phone camera to save your contact right away (iPhone and Android).",
+  shareQr: "Get their contact QR", shareQrHelp: "Scanning opens a page where they enter name, phone, email, KakaoTalk ID and Atomy number. What they send shows up in Contacts as a new contact. They can save your contact from that page too.",
+  kakaoQr: "KakaoTalk add-friend QR", kakaoQrHelp: "In KakaoTalk: Friends tab → person+ icon → QR code → save your QR code as a picture, then upload it here. People scan it with KakaoTalk's QR scanner to add you. (If it stops working, save a new one and upload again.)",
+  uploadKakaoQr: "Upload KakaoTalk QR picture", removeImg: "Remove picture", editCard: "Edit my info", firstName: "First name", lastName: "Last name", kakaoId: "KakaoTalk ID", org: "Company / title",
+  print: "Print", downloadVcf: "Save to phone", openPage: "Open the page", copyLink: "Copy link", fillCard: "First add your phone or email under “Edit my info”.",
+  newFromQr: "New contacts from the QR code", seen: "Done", atomyNo: "Atomy number",
+  calHelp: "Linked to Google Calendar. Events you make here are saved in Google Calendar.", newEvent: "New event", openGcal: "Open Google Calendar",
+  evTitle: "Title", evDate: "Date", evTime: "Start time", evLen: "Length (min)", evWith: "Meeting with", evWhere: "Place", evNote: "Notes", nobody: "Nobody",
+  calBlocked: "If the calendar doesn't show, check you're signed in to Google in this browser, or tap “Open Google Calendar”.",
+  newNote: "New note", searchNotes: "Search notes", untitled: "Untitled", noteTitle: "Title", noteBody: "Write here. It saves automatically.", pin: "Pin", unpin: "Unpin", saved: "Saved", saving: "Saving…", noNotes: "No notes yet.",
+  newsGlobal: "Worldwide news (English)", newsKo: "Korean news", refresh: "Refresh", noNews: "Couldn't load news. Please refresh in a moment.", newsFrom: "Articles found on Google News for “Atomy / 애터미”.",
+});
+
+// --- contact cards (.vcf) ---
+const vEsc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+function cardVcf(c) {
+  const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${vEsc(c.last)};${vEsc(c.first)};;;`, `FN:${vEsc(c.full || [c.first, c.last].filter(Boolean).join(" "))}`];
+  if (c.org) lines.push(`ORG:${vEsc(c.org)}`);
+  if (c.phone) lines.push(`TEL;TYPE=CELL:${c.phone}`);
+  if (c.email) lines.push(`EMAIL:${c.email}`);
+  if (c.kakao) lines.push(`X-KAKAOTALK:${vEsc(c.kakao)}`);
+  const note = [c.kakao && `KakaoTalk ID: ${c.kakao}`, c.atomy && `Atomy #${c.atomy}`, c.note].filter(Boolean).join("\n");
+  if (note) lines.push(`NOTE:${vEsc(note)}`);
+  lines.push("END:VCARD");
+  return lines.join("\r\n");
+}
+function myCard() {
+  const s = state.settings, root = state.members.find((m) => !m.parent_id);
+  const [rf = "", ...rl] = (root?.name || "").split(" ").reverse();
+  return { first: s.card_first ?? rl.reverse().join(" "), last: s.card_last ?? rf, phone: s.card_phone || "", email: s.card_email ?? state.me ?? "", kakao: s.card_kakao || "", org: s.card_org ?? "Atomy" };
+}
+function downloadVcf(card, filename) {
+  const a = h("a", { href: URL.createObjectURL(new Blob([cardVcf(card)], { type: "text/vcard" })), download: filename.replace(/[^\w가-힣 .-]/g, "") + ".vcf" });
+  document.body.append(a); a.click(); a.remove();
+}
+function contactVcf(c) {
+  return { full: c.name, first: c.name, last: "", phone: c.phone, email: c.email, kakao: c.kakao_name, atomy: c.member_number, note: c.notes };
+}
+function qrSvg(text) {
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
+  const box = h("div", { class: "qrbox" }); box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); return box;
+}
+
+// --- QR tab ---
+function renderQr() {
+  const main = $("#main"); main.classList.add("wide");
+  const card = myCard();
+  const pageUrl = location.origin + "/hi/";
+  const hasCard = card.phone || card.email;
+  const kakaoImg = state.settings.kakao_qr;
+  const fileIn = h("input", { type: "file", accept: "image/*", style: "display:none", onchange: async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = await createImageBitmap(f); const scale = Math.min(1, 700 / Math.max(img.width, img.height));
+    const cv = h("canvas", { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    await saveSettings({ kakao_qr: cv.toDataURL("image/jpeg", 0.85) }); render();
+  } });
+  main.append(h("div", { class: "row noprint", style: "margin-bottom:12px" }, h("h2", {}, T("qr")), h("span", { class: "spacer" }),
+    h("button", { class: "small", onclick: editCard }, T("editCard")), h("button", { class: "small", onclick: () => print() }, "🖨 " + T("print"))));
+  main.append(h("div", { class: "qrgrid" },
+    h("div", { class: "card qrcard" }, h("h3", {}, T("myCard")),
+      hasCard ? qrSvg(cardVcf(card)) : h("p", { class: "muted" }, T("fillCard")),
+      h("div", { class: "qrname" }, [card.first, card.last].filter(Boolean).join(" ")),
+      h("div", { class: "muted" }, [card.phone, card.email, card.kakao && `Kakao: ${card.kakao}`].filter(Boolean).join(" · ")),
+      h("p", { class: "muted small noprint" }, T("myCardHelp")),
+      hasCard && h("div", { class: "row noprint" }, h("button", { class: "small", onclick: () => downloadVcf(card, [card.first, card.last].join(" ") || "contact") }, T("downloadVcf")))),
+    h("div", { class: "card qrcard" }, h("h3", {}, T("shareQr")), qrSvg(pageUrl),
+      h("div", { class: "muted" }, pageUrl.replace(/^https:\/\//, "")),
+      h("p", { class: "muted small noprint" }, T("shareQrHelp")),
+      h("div", { class: "row noprint" },
+        h("a", { class: "btn small", href: pageUrl, target: "_blank" }, T("openPage")),
+        h("button", { class: "small", onclick: () => { navigator.clipboard?.writeText(pageUrl); toast("✓"); } }, T("copyLink")))),
+    h("div", { class: "card qrcard" }, h("h3", {}, T("kakaoQr")),
+      kakaoImg ? h("img", { src: kakaoImg, class: "kakaoimg", alt: "KakaoTalk QR" }) : null,
+      h("p", { class: "muted small noprint" }, T("kakaoQrHelp")),
+      h("div", { class: "row noprint" }, h("button", { class: "small" + (kakaoImg ? "" : " primary"), onclick: () => fileIn.click() }, T("uploadKakaoQr")), fileIn,
+        kakaoImg && h("button", { class: "small ghost", onclick: async () => { await saveSettings({ kakao_qr: "" }); render(); } }, T("removeImg"))))));
+}
+async function saveSettings(obj) { await api("settings", { method: "PUT", body: obj }); Object.assign(state.settings, obj); }
+async function editCard() {
+  const c = myCard();
+  const v = await formDialog(T("editCard"), [
+    { key: "card_first", label: T("firstName") }, { key: "card_last", label: T("lastName") },
+    { key: "card_phone", label: T("phone"), type: "tel" }, { key: "card_email", label: T("email"), type: "email" },
+    { key: "card_kakao", label: T("kakaoId") }, { key: "card_org", label: T("org") },
+  ], { card_first: c.first, card_last: c.last, card_phone: c.phone, card_email: c.email, card_kakao: c.kakao, card_org: c.org });
+  if (!v) return;
+  await saveSettings(v); render();
+}
+
+// --- calendar tab ---
+function renderCalendar() {
+  const main = $("#main"); main.classList.add("wide");
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const narrow = innerWidth < 700;
+  const src = `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(state.me || "")}&ctz=${encodeURIComponent(tz)}&mode=${narrow ? "AGENDA" : "WEEK"}&showPrint=0&showTitle=0&hl=${lang}`;
+  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("calendar")), h("span", { class: "spacer" }),
+      h("a", { class: "btn small", href: "https://calendar.google.com/calendar/r", target: "_blank" }, T("openGcal")),
+      h("button", { class: "small primary", onclick: newEvent }, "+ " + T("newEvent"))),
+    h("p", { class: "muted small" }, T("calHelp") + " " + T("calBlocked")),
+    h("div", { class: "calwrap" }, h("iframe", { src, class: "calframe", title: "Google Calendar", loading: "lazy" })));
+}
+async function newEvent() {
+  const people = [...state.contacts].sort((a, b) => a.name.localeCompare(b.name, lang));
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const v = await formDialog(T("newEvent"), [
+    { key: "title", label: T("evTitle") }, { key: "date", label: T("evDate"), type: "date" }, { key: "time", label: T("evTime"), type: "time" },
+    { key: "len", label: T("evLen"), options: [["30", "30"], ["60", "60"], ["90", "90"], ["120", "120"]] },
+    { key: "who", label: T("evWith"), options: [["", T("nobody")], ...people.map((c) => [String(c.id), c.name + (c.email ? ` (${c.email})` : "")])] },
+    { key: "where", label: T("evWhere") }, { key: "note", label: T("evNote"), type: "textarea" },
+  ], { date: today, time: "10:00", len: "60" });
+  if (!v) return;
+  const who = state.contacts.find((c) => String(c.id) === v.who);
+  const start = new Date(`${v.date || today}T${v.time || "10:00"}`), end = new Date(start.getTime() + Number(v.len || 60) * 60000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const p = new URLSearchParams({ action: "TEMPLATE", text: v.title || (who ? who.name : T("newEvent")), dates: `${fmt(start)}/${fmt(end)}`,
+    details: [who && `${who.name} ${who.phone || ""}`.trim(), v.note].filter(Boolean).join("\n"), location: v.where || "" });
+  if (who?.email) p.set("add", who.email);
+  open("https://calendar.google.com/calendar/render?" + p, "_blank");
+}
+
+// --- notes tab ---
+let noteTimer = null;
+async function renderNotes() {
+  const main = $("#main"); main.classList.add("wide");
+  if (!state.notes) state.notes = await api("notes");
+  const list = h("div", { class: "notelist" }), editor = h("div", { class: "noteedit" });
+  const search = h("input", { type: "search", placeholder: T("searchNotes"), value: state.noteQ || "", oninput: (e) => { state.noteQ = e.target.value; drawList(); } });
+  main.append(h("div", { class: "row", style: "margin-bottom:12px" }, h("h2", {}, T("notesTab")), h("span", { class: "spacer" }),
+    h("button", { class: "small primary", onclick: async () => { const n = await api("notes", { method: "POST", body: { title: "", body: "" } }); state.notes.unshift(n); state.noteId = n.id; render(); } }, "+ " + T("newNote"))),
+    h("div", { class: "notes" }, h("div", {}, search, list), editor));
+  const sorted = () => [...state.notes].sort((a, b) => (b.pinned - a.pinned) || String(b.updated_at).localeCompare(String(a.updated_at)));
+  function drawList() {
+    list.innerHTML = "";
+    const q = (state.noteQ || "").toLowerCase();
+    const items = sorted().filter((n) => !q || ((n.title || "") + " " + (n.body || "")).toLowerCase().includes(q));
+    if (!items.length) list.append(h("p", { class: "muted" }, T("noNotes")));
+    for (const n of items) list.append(h("button", { class: "noteitem" + (n.id === state.noteId ? " on" : ""), onclick: () => { state.noteId = n.id; render(); } },
+      h("div", { class: "nt" }, n.pinned ? "📌 " : "", n.title || (n.body || "").split("\n")[0].slice(0, 40) || T("untitled")),
+      h("div", { class: "muted small" }, String(n.updated_at || "").slice(0, 16))));
+  }
+  drawList();
+  const n = state.notes.find((x) => x.id === state.noteId) || (innerWidth >= 800 ? sorted()[0] : null);
+  if (!n) return;
+  state.noteId = n.id;
+  const status = h("span", { class: "muted small" }, T("saved"));
+  const title = h("input", { placeholder: T("noteTitle"), value: n.title || "" });
+  const body = h("textarea", { placeholder: T("noteBody"), class: "notebody" }); body.value = n.body || "";
+  const save = () => { status.textContent = T("saving"); clearTimeout(noteTimer); noteTimer = setTimeout(async () => {
+    Object.assign(n, await api("notes/" + n.id, { method: "PUT", body: { title: title.value, body: body.value } })); status.textContent = T("saved"); drawList(); }, 700); };
+  title.oninput = save; body.oninput = save;
+  editor.append(h("div", { class: "row", style: "margin-bottom:8px" }, status, h("span", { class: "spacer" }),
+      h("button", { class: "small", onclick: async () => { Object.assign(n, await api("notes/" + n.id, { method: "PUT", body: { pinned: n.pinned ? 0 : 1 } })); render(); } }, n.pinned ? T("unpin") : "📌 " + T("pin")),
+      h("button", { class: "small danger", onclick: async () => { if (!confirm(T("confirmDel"))) return; await api("notes/" + n.id, { method: "DELETE" }); state.notes = state.notes.filter((x) => x.id !== n.id); state.noteId = null; render(); } }, T("del"))),
+    title, body);
+}
+
+// --- about Atomy tab ---
+const ATOMY_INFO = {
+  ko: [
+    ["핵심 가치: 절대품질 절대가격", "애터미의 가장 중요한 원칙이에요. 품질은 최대한 높이고 가격은 최대한 낮춰서, 누구나 부담 없이 쓰는 좋은 제품(매스티지)을 만든다는 뜻이에요. 원가를 줄이면 그 이익을 가격 인상 없이 양을 늘리는 식으로 소비자에게 돌려줘요."],
+    ["경영 이념: 영혼을 소중히", "박한길 회장의 경영 이념이에요. '이익보다 사람, 고객 성공 최우선', 회사는 고객의 성공을 위해 존재한다는 생각이에요."],
+    ["소비자 중심 네트워크마케팅", "가게나 광고 대신 회원을 통해 제품이 전해지는 방식이에요. 가입비, 월 유지비가 없고, 소비자 회원은 제품만 사서 쓸 수 있어요."],
+    ["회사 소개", "2009년 6월 1일 박한길 회장이 창업했어요. 2010년 5월 미국 시애틀을 시작으로 세계 여러 나라에 진출했어요."],
+  ],
+  en: [
+    ["Core value: Absolute Quality, Absolute Price", "Atomy's main principle: keep quality as high as possible and price as low as possible, so good products are affordable for everyone (a “masstige” strategy). Savings from lower costs go back to customers, for example as more product at the same price."],
+    ["Management philosophy: Cherish the soul", "Chairman Han-Gill Park's philosophy: people before profit and customer success first. The company exists for its customers' success."],
+    ["Consumer-centered network marketing", "Products reach people through members instead of stores and advertising. There's no sign-up fee and no monthly fee, and consumer members can simply buy and use the products."],
+    ["About the company", "Founded on June 1, 2009 by Han-Gill Park. It expanded abroad starting with Seattle, USA in May 2010."],
+  ],
+};
+const PLAN_INFO = {
+  ko: [
+    ["왼쪽과 오른쪽, 두 줄 (바이너리)", "누구나 아래에 왼쪽과 오른쪽 두 줄을 가져요. 양쪽 줄에서 쌓인 PV(구매 점수)를 비교해서, 작은 쪽을 기준으로 수당이 나와요. 그래서 새 회원을 짧은 쪽에 넣어 양쪽을 고르게 키우는 게 중요해요."],
+    ["회원 등급 (개인 누적 PV)", "판매원 → 에이전트 → 스페셜 에이전트 → 대리점 → 특약점 순으로 올라가요. 판매원이 되어야 그룹 PV와 수당이 생겨요."],
+    ["마스터 등급 (양쪽 PV 실적)", "세일즈 마스터 → 다이아몬드 마스터 → 샤론로즈 마스터 → 스타 마스터 → 로열 마스터 → 크라운 마스터 → 임페리얼 마스터."],
+    ["수당 지급", "후원 수당은 매주, 마스터십 수당은 매달 두 번(15일, 말일 마감) 나와요. 정확한 PV 기준과 금액은 나라마다 다르니 애터미 공식 보상 플랜을 확인하세요."],
+  ],
+  en: [
+    ["Two lines, left and right (binary)", "Everyone has a left and a right line below them. PV (purchase points) builds up on both sides, and commission is paid on the smaller side. That's why new members go on the shorter side, so both sides grow evenly."],
+    ["Member ranks (personal PV)", "Sales Rep → Agent → Special Agent → Dealer → Exclusive Distributor. You need to be a Sales Rep to earn group PV and commission."],
+    ["Master ranks (PV on both sides)", "Sales Master → Diamond Master → Sharon Rose Master → Star Master → Royal Master → Crown Master → Imperial Master."],
+    ["Payouts", "General commission is paid weekly; the mastership bonus twice a month (cycles close on the 15th and the last day). Exact PV levels and amounts differ by country, so check Atomy's official compensation plan."],
+  ],
+};
+function renderAtomy() {
+  const main = $("#main");
+  const block = (title, items) => h("div", { class: "card" }, h("h3", {}, title), items.map(([t, b]) => h("div", { class: "info" }, h("b", {}, t), h("p", {}, b))));
+  main.append(h("h2", {}, T("atomy")),
+    block(lang === "ko" ? "애터미의 핵심 가치" : "Atomy's core values", ATOMY_INFO[lang]),
+    block(lang === "ko" ? "마케팅 플랜 (보상 방식)" : "Marketing plan (how pay works)", PLAN_INFO[lang]),
+    h("p", { class: "muted small" }, lang === "ko" ? "출처: 애터미 공식 매거진, 애터미 보상 플랜(2026), 언론 인터뷰." : "Sources: Atomy's official magazine, Atomy compensation plan (2026), press interviews.",
+      " ", h("a", { href: "https://ch.atomy.com/kr/ebook/76/5302", target: "_blank" }, lang === "ko" ? "절대품질 절대가격" : "Absolute Quality, Absolute Price"),
+      " · ", h("a", { href: "https://ch.static.atomy.com/2026/04/08/60b717a432ba47d282cbf8c6860e9347.pdf", target: "_blank" }, lang === "ko" ? "보상 플랜 PDF" : "Compensation plan PDF")));
+}
+
+// --- news tab ---
+async function renderNews() {
+  const main = $("#main");
+  const box = h("div", {}, h("p", { class: "muted" }, "…"));
+  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("news")), h("span", { class: "spacer" }),
+    h("button", { class: "small", onclick: () => { state.news = null; state.newsFresh = true; render(); } }, "↻ " + T("refresh"))),
+    h("p", { class: "muted small" }, T("newsFrom")), box);
+  if (!state.news) { const fresh = state.newsFresh; state.newsFresh = false; state.news = await api("news" + (fresh ? "?fresh=1" : "")).catch(() => ({})); }
+  if (state.tab !== "news") return;
+  box.innerHTML = "";
+  const when = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { month: "short", day: "numeric" }); };
+  const order = lang === "ko" ? [["ko", T("newsKo")], ["en", T("newsGlobal")]] : [["en", T("newsGlobal")], ["ko", T("newsKo")]];
+  let any = false;
+  for (const [k, label] of order) {
+    const items = (state.news[k] || []); if (!items.length) continue; any = true;
+    box.append(h("h3", {}, label), h("div", { class: "list" }, items.map((n) => h("a", { class: "item newsitem", href: n.link, target: "_blank", rel: "noopener" },
+      h("div", { class: "main" }, h("div", { style: "font-weight:600" }, n.title), h("div", { class: "muted small" }, [n.source, when(n.date)].filter(Boolean).join(" · ")))))));
+  }
+  if (!any) box.append(h("p", { class: "muted" }, T("noNews")));
+}
+
 // ---------- shell ----------
 function render() {
   document.documentElement.lang = lang;
   $("#langBtn").textContent = T("other");
   $("#brandSub").textContent = T("brandSub");
   document.querySelectorAll("#tabs button").forEach((b) => {
-    b.textContent = T(b.dataset.tab); b.classList.toggle("active", b.dataset.tab === state.tab);
+    b.textContent = T(b.dataset.tab === "notes" ? "notesTab" : b.dataset.tab);
+    const nNew = b.dataset.tab === "contacts" ? state.contacts.filter((c) => c.is_new).length : 0;
+    if (nNew) b.append(h("span", { class: "tabbadge" }, nNew)); b.classList.toggle("active", b.dataset.tab === state.tab);
   });
   const main = $("#main"); main.innerHTML = ""; main.classList.remove("wide");
-  ({ tree: renderTree, contacts: renderContacts, send: renderSend })[state.tab]();
+  (({ tree: renderTree, contacts: renderContacts, send: renderSend, qr: renderQr, calendar: renderCalendar, notes: renderNotes, atomy: renderAtomy, news: renderNews })[state.tab] || renderTree)();
 }
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => {
   state.tab = b.dataset.tab; localStorage.setItem("dash-tab", state.tab); render();

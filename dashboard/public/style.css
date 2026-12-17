@@ -144,3 +144,33 @@ label.inline select { width: auto; padding: 5px 8px; }
 body { background: #00a1e4 url("bg.webp") center top / cover fixed no-repeat; }
 main { background: rgba(247,247,245,.94); border-radius: 16px; margin-top: 18px; margin-bottom: 24px; padding-bottom: 40px; box-shadow: 0 6px 24px rgba(0,40,80,.18); }
 @media (max-width: 600px) { main { margin: 0; border-radius: 0; } }
+/* Ribbon with many tabs: one line that scrolls sideways on small screens */
+.ribbon-in { overflow-x: auto; scrollbar-width: none; } .ribbon-in::-webkit-scrollbar { display: none; }
+.ribbon button { flex: none; white-space: nowrap; }
+@media (max-width: 900px) { .ribbon button { flex: none; padding: 12px 14px; font-size: 15px; } }
+.tabbadge { display: inline-block; margin-left: 6px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e8453c; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+p.small, div.small, span.small { font-size: 14px; }
+h3 { margin: 0 0 10px; font-size: 18px; }
+/* QR tab */
+.qrgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.qrcard { text-align: center; } .qrcard .row { justify-content: center; }
+.qrbox { width: min(260px, 100%); margin: 6px auto 10px; } .qrbox svg { width: 100%; height: auto; display: block; }
+.qrname { font-weight: 700; font-size: 20px; }
+.kakaoimg { max-width: 260px; width: 100%; border-radius: 12px; margin: 6px auto 10px; display: block; }
+.newbox { border-color: #f3b4ae; background: #fff7f6; }
+/* Calendar */
+.calwrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.calframe { border: 0; width: 100%; height: 72vh; display: block; }
+/* Notes */
+.notes { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 799px) { .notes { grid-template-columns: 1fr; } .notelist { max-height: 30vh; } }
+.notelist { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px; max-height: 70vh; overflow: auto; margin-top: 8px; }
+.noteitem { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 8px 10px; }
+.noteitem:hover { background: #f1f1ee; } .noteitem.on { background: #fff6cc; }
+.noteitem .nt { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.noteedit input { font-weight: 700; font-size: 19px; margin-bottom: 8px; }
+.notebody { min-height: 55vh; width: 100%; font-size: 17px; line-height: 1.6; }
+/* About Atomy and news */
+.info { margin-bottom: 12px; } .info p { margin: 2px 0 0; }
+.newsitem { text-decoration: none; color: inherit; }
+@media print { header#top, .noprint, #toast { display: none !important; } body { background: #fff !important; } main { box-shadow: none !important; background: #fff !important; } .qrcard { break-inside: avoid; border: 1px solid #ccc; } }
