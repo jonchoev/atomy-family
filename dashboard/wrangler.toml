@@ -10,7 +10,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "atomy-dashboard"
-database_id = "REPLACE_AFTER_CREATING"   # filled in by setup, see README
+database_id = "d40037a2-78fa-44a1-85aa-b70b76964795"   # filled in by setup, see README
 
 [vars]
 # Set these after creating the Cloudflare Access application (see README).
