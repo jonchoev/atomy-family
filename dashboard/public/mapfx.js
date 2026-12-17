@@ -5,6 +5,9 @@
 // This replaces app.js's renderNews, which showed both lists.
 TEXT.ko.newsFrom = "Google 뉴스에서 '애터미'로 찾은 한국 기사예요.";
 TEXT.en.newsFrom = "English articles found on Google News for “Atomy”.";
+TEXT.ko.moreNews = "뉴스 더 보기"; TEXT.en.moreNews = "See more news";
+TEXT.ko.lessNews = "접기"; TEXT.en.lessNews = "Show less";
+const NEWS_SHOWN = 6; // articles shown before "See more news"
 renderNews = async function () {
   const main = $("#main");
   const box = h("div", {}, h("p", { class: "muted" }, "…"));
@@ -16,9 +19,12 @@ renderNews = async function () {
   box.innerHTML = "";
   const when = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { month: "short", day: "numeric" }); };
   const items = (state.news && state.news[lang]) || [];
-  if (items.length) box.append(h("div", { class: "list" }, items.map((n) => h("a", { class: "item newsitem", href: n.link, target: "_blank", rel: "noopener" },
+  const shown = state.newsAll ? items : items.slice(0, NEWS_SHOWN);
+  if (items.length) box.append(h("div", { class: "list" }, shown.map((n) => h("a", { class: "item newsitem", href: n.link, target: "_blank", rel: "noopener" },
     h("div", { class: "main" }, h("div", { style: "font-weight:600" }, n.title), h("div", { class: "muted small" }, [n.source, when(n.date)].filter(Boolean).join(" · ")))))));
   else box.append(h("p", { class: "muted" }, T("noNews")));
+  if (items.length > NEWS_SHOWN) box.append(h("p", { style: "text-align:center;margin-top:14px" },
+    h("button", { onclick: () => { state.newsAll = !state.newsAll; render(); } }, state.newsAll ? "▲ " + T("lessNews") : "▼ " + T("moreNews") + ` (${items.length - NEWS_SHOWN})`)));
   box.append(h("p", { style: "text-align:center;margin-top:24px" }, h("button", { class: "small", onclick: () => $("#mapzone").scrollIntoView({ behavior: "smooth" }) }, T("seeMap"))));
 };
 
