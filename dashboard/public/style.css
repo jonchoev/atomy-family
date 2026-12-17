@@ -55,10 +55,11 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 :root { --lt: #2f6fdf; --lt-bg: #eef4ff; --rt: #d9730d; --rt-bg: #fff3e6; }
 main.wide { max-width: 1280px; }
 .dwrap { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media (min-width: 900px) { .dwrap { grid-template-columns: 270px 1fr; } .dside { position: sticky; top: 70px; align-self: start; } }
+@media (min-width: 1100px) { .dwrap { grid-template-columns: 430px 1fr; } .dside { position: sticky; top: 70px; align-self: start; } }
 .dside input { margin-bottom: 8px; }
 .namelist { background: #fff; border: 1px solid var(--line); border-radius: 12px; max-height: calc(100vh - 150px); overflow: auto; padding: 4px; }
-@media (max-width: 899px) { .namelist { display: none; max-height: 45vh; } .namelist.has-q { display: block; } }
+@media (max-width: 1099px) { .namelist { max-height: 340px; } }
+@media (max-width: 699px) { .namelist { display: none; max-height: 45vh; } .namelist.has-q { display: block; } }
 .namelist .count { padding: 4px 8px; }
 .nl { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; background: transparent; text-align: left; padding: 7px 8px; border-radius: 8px; font-size: 15px; }
 .nl:hover { background: #f1f1ee; } .nl.on { background: #fff6cc; }
@@ -79,11 +80,11 @@ label.inline select { width: auto; padding: 5px 8px; }
 .dnode.current rect { stroke: var(--green); stroke-width: 4; }
 .dnode.sel rect { stroke: #f0b400; stroke-width: 4; }
 .dnode:hover rect { filter: brightness(.97); }
-.dn { font-size: 15px; font-weight: 700; fill: var(--ink); } .dno { font-size: 13px; fill: var(--muted); }
-.dstar { font-size: 16px; fill: var(--green); }
-.dwarn { fill: #ffd54f; } .dwarn-t { font-size: 13px; font-weight: 700; fill: #6b4b00; }
-.dghost { fill: #fafaf8; stroke: #d6d8d2; stroke-dasharray: 4 4; } .dghost-t { font-size: 12px; fill: #a3a69e; }
-.dmore { cursor: pointer; } .dmore rect { fill: var(--ink); } .dmore text { fill: #fff; font-size: 13px; font-weight: 600; }
+.dn { font-weight: 700; fill: var(--ink); } .dno { font-size: 13px; fill: var(--muted); }
+.dstar { fill: var(--green); }
+.dwarn { fill: #ffd54f; } .dwarn-t { font-weight: 700; fill: #6b4b00; }
+.dghost { fill: #fafaf8; stroke: #d6d8d2; stroke-dasharray: 4 4; } .dghost-t { fill: #a3a69e; }
+.dmore { cursor: pointer; } .dmore rect { fill: var(--ink); } .dmore text { fill: #fff; font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 2px; }
 .legend > span { display: inline-flex; align-items: center; gap: 4px; }
 .lg-star { color: var(--green); font-weight: 700; } .lg-warn { background: #ffd54f; color: #6b4b00; border-radius: 50%; width: 16px; height: 16px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
@@ -99,3 +100,22 @@ label.inline select { width: auto; padding: 5px 8px; }
 .nl-head.left { color: var(--lt); } .nl-head.right { color: var(--rt); }
 .dring { fill: rgba(224,0,122,.08); stroke: #e0007a; pointer-events: none; }
 .dcanvas { cursor: grab; } .dcanvas.dragging { cursor: grabbing; user-select: none; }
+
+.nl-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; align-items: start; }
+.nl-col { min-width: 0; }
+.nl-col .nl { flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 8px; }
+.nl-col .nl .nm { width: 100%; font-size: 14px; }
+.nl .no { font-size: 12px; color: var(--muted); }
+.nl-col .nl:hover { background: #f1f1ee; }
+.nl-cols .nl-col:first-child .nl { border-left: 3px solid var(--lt-bg); } .nl-cols .nl-col:last-child .nl { border-left: 3px solid var(--rt-bg); }
+.dside-t { font-size: 12px; font-weight: 700; fill: #8a8d86; }
+.dselring { fill: rgba(240,180,0,.10); stroke: #f0b400; pointer-events: none; }
+.dn { font-size: 13px; } 
+.dstar { font-size: 13px; }
+.dwarn-t { font-size: 11px; }
+.dmore text { font-size: 11px; }
+.dghost-t { font-size: 10px; }
+.hovercard { position: fixed; z-index: 30; width: 300px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); font-size: 15px; }
+.hovercard .hc-name { font-weight: 700; font-size: 17px; line-height: 1.3; }
+.hovercard .hc-no { font-size: 15px; margin-bottom: 4px; }
+.hc-actions { margin-top: 10px; gap: 6px; }

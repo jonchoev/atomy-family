@@ -14,7 +14,7 @@ const TEXT = {
     compose: "메시지 쓰기", to: "받는 사람", writeHere: "여기에 메시지를 쓰세요", start: "보내기 시작", history: "지난 메시지",
     sendKakao: "복사 후 카톡 열기", sendText: "문자 보내기", sendEmailAll: "이메일 한 번에 보내기 (숨은참조)", markDone: "보냄 표시",
     progress: "보냄", copied: "메시지를 복사했어요. 카톡에서 붙여넣기 하세요.", back: "뒤로", noPhone: "전화번호 없음", noEmail: "이메일 없음",
-    topPerson: "맨 위", leftEndShort: "왼쪽 끝", rightEndShort: "오른쪽 끝", openSpot: "빈 자리", goUp: "위로", levels: "단계", fit: "맞춤", viewFromHere: "여기서부터 보기", more: "자세히 / 수정", leftTeam: "왼쪽 팀", rightTeam: "오른쪽 팀", checkShort: "확인 필요", moreBelow: "아래 더 있음 (누르면 이동)", viewDiagram: "그림", wholeTree: "전체", viewList: "목록", signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
+    topPerson: "맨 위", leftEndShort: "왼쪽 끝", rightEndShort: "오른쪽 끝", openSpot: "빈 자리", goUp: "위로", levels: "단계", fit: "맞춤", viewFromHere: "여기서부터 보기", more: "자세히 / 수정", leftTeam: "왼쪽 팀", rightTeam: "오른쪽 팀", checkShort: "확인 필요", moreBelow: "아래 더 있음 (누르면 이동)", viewDiagram: "그림", wholeTree: "전체", copyNo: "번호 복사", zoomOutAll: "전체 트리 보기", sideL: "왼", sideR: "오", viewList: "목록", signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
   },
   en: {
     tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어",
@@ -28,7 +28,7 @@ const TEXT = {
     compose: "Write a message", to: "To", writeHere: "Write your message here", start: "Start sending", history: "Past messages",
     sendKakao: "Copy & open KakaoTalk", sendText: "Send text", sendEmailAll: "Email everyone at once (BCC)", markDone: "Mark sent",
     progress: "sent", copied: "Message copied. Paste it in KakaoTalk.", back: "Back", noPhone: "No phone", noEmail: "No email",
-    topPerson: "Top", leftEndShort: "Left end", rightEndShort: "Right end", openSpot: "Open spot", goUp: "Up", levels: "Levels", fit: "Fit", viewFromHere: "View from here", more: "Details / edit", leftTeam: "Left team", rightTeam: "Right team", checkShort: "Needs a check", moreBelow: "More below (tap to go)", viewDiagram: "Diagram", wholeTree: "All", viewList: "List", signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", signedOut: "Please sign in. Tap the button, then enter the code we email you.", signIn: "Sign in", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
+    topPerson: "Top", leftEndShort: "Left end", rightEndShort: "Right end", openSpot: "Open spot", goUp: "Up", levels: "Levels", fit: "Fit", viewFromHere: "View from here", more: "Details / edit", leftTeam: "Left team", rightTeam: "Right team", checkShort: "Needs a check", moreBelow: "More below (tap to go)", viewDiagram: "Diagram", wholeTree: "All", copyNo: "Copy number", zoomOutAll: "Zoom out to whole tree", sideL: "L", sideR: "R", viewList: "List", signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", signedOut: "Please sign in. Tap the button, then enter the code we email you.", signIn: "Sign in", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
   },
 };
 let lang = localStorage.getItem("dash-lang") || "ko";
@@ -248,7 +248,7 @@ function renderTree() {
 // ---------- tree diagram ----------
 // Shows one part of the tree at a time as a real diagram: a starting person and a few levels below.
 // Tap a person to see their details; tap "+N" at the bottom to keep going down that line.
-const DG = { W: 156, H: 60, GX: 14, GY: 44, GHOST_W: 96 };
+const DG = { W: 112, H: 34, GX: 10, GY: 30, GHOST_W: 56 };
 const SVGNS = "http://www.w3.org/2000/svg";
 function s(tag, attrs = {}, ...kids) {
   const el = document.createElementNS(SVGNS, tag);
@@ -272,10 +272,68 @@ function diagramJump(id, ix) {
   const anc = ix.ancestors(id);
   // With the whole tree showing, keep the whole tree and just move to the person.
   if (state.dLevels !== "all") state.dRoot = anc[Math.min(1, anc.length - 1)] ?? id;
+  else state.dZoom = 0.9; // on the whole tree, zoom in on the person
   state.dSel = id; state.dScrollTo = id; state.treeQuery = "";
 }
 
+// ---- hover card: full details and quick actions for one person
+function contactFor(m) {
+  const byMember = state.contacts.find((c) => c.member_id === m.id);
+  if (byMember) return byMember;
+  const n = m.name.trim().toLowerCase();
+  return state.contacts.find((c) => (c.name || "").trim().toLowerCase() === n) || null;
+}
+function personActions(m, ix, currentId, compact) {
+  const c = contactFor(m);
+  const btns = [
+    h("button", { class: "small", onclick: () => { navigator.clipboard?.writeText(m.member_number || ""); toast("✓ " + (m.member_number || "")); } }, T("copyNo")),
+  ];
+  if (c && c.phone) btns.push(h("a", { class: "btn small primary", href: smsLink(c.phone, "") }, T("sendText")));
+  if (c && c.email) btns.push(h("a", { class: "btn small", href: "mailto:" + c.email }, T("email")));
+  if (c && c.kakao_name) btns.push(h("span", { class: "muted" }, `${T("kakao")}: ${c.kakao_name}`));
+  if (!c) btns.push(h("button", { class: "small", onclick: () => addContactFor(m) }, "+ " + T("addContact")));
+  if (m.id !== currentId) btns.push(h("button", { class: "small", onclick: () => { hideCard(); setCurrent(m.id); } }, T("makeCurrent")));
+  if (compact) btns.push(h("button", { class: "small", onclick: () => { hideCard(); memberActions(m); } }, T("more")));
+  return btns;
+}
+async function addContactFor(m) {
+  hideCard();
+  const v = await formDialog(T("addContact"), contactFields(), { name: m.name, grp: "partner", preferred: "kakao", lang: /[가-힣]/.test(m.name) ? "ko" : "en" });
+  if (!v || !v.name) return;
+  const row = await api("contacts", { method: "POST", body: { ...v, member_id: m.id } });
+  state.contacts.push(row); toast("✓"); render();
+}
+let cardTimer = null;
+function hideCard() { clearTimeout(cardTimer); const c = document.getElementById("hovercard"); if (c) c.hidden = true; }
+function hideCardSoon() { clearTimeout(cardTimer); cardTimer = setTimeout(hideCard, 250); }
+function showCard(m, anchor, ix, currentId) {
+  if (matchMedia("(hover: none)").matches) return; // phones use the details panel instead
+  clearTimeout(cardTimer);
+  let card = document.getElementById("hovercard");
+  if (!card) {
+    card = h("div", { id: "hovercard", class: "hovercard", onmouseenter: () => clearTimeout(cardTimer), onmouseleave: hideCardSoon });
+    document.body.append(card);
+  }
+  const parent = ix.byId.get(m.parent_id), currentIdN = currentId;
+  card.innerHTML = "";
+  card.append(...[
+    h("div", { class: "hc-name" }, m.name),
+    h("div", { class: "hc-no" }, "#" + (m.member_number || "—"), m.id === currentIdN ? h("span", { class: "badge", style: "margin-left:6px" }, T("current")) : null),
+    h("div", { class: "muted" }, [m.grade, m.joined_on && `${T("joined")} ${m.joined_on}`].filter(Boolean).join(" · ")),
+    h("div", { class: "muted" }, [parent && `${T("under")} ${parent.name} (${T(m.leg || "none")})`, `${T("below")} ${ix.size(m.id) - 1}${T("people")}`].filter(Boolean).join(" · ")),
+    m.needs_check ? h("div", { class: "badge warn", style: "display:inline-block;margin-top:4px" }, T("needsCheck")) : null,
+    h("div", { class: "row hc-actions" }, personActions(m, ix, currentId, true))].filter(Boolean));
+  card.hidden = false;
+  const r = anchor.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
+  let x = r.right + 8, y = r.top - 6;
+  if (x + cw > innerWidth - 8) x = r.left - cw - 8;
+  if (x < 8) x = Math.min(innerWidth - cw - 8, Math.max(8, r.left));
+  if (y + ch > innerHeight - 8) y = innerHeight - ch - 8;
+  card.style.left = x + "px"; card.style.top = Math.max(8, y) + "px";
+}
+
 function renderDiagram(main, ix, currentId) {
+  hideCard();
   const team = teamOf(ix);
   let canvas = null, posNow = null;
   // Hovering a name in the list lights the person up on the tree and brings them into view.
@@ -308,11 +366,12 @@ function renderDiagram(main, ix, currentId) {
     h("button", { class: "small", onclick: () => { state.dRoot = top.id; state.dSel = top.id; state.dScrollTo = top.id; render(); } }, "⌂ " + T("topPerson")),
     le && h("button", { class: "small", onclick: () => { diagramJump(le.id, ix); render(); } }, "↙ " + T("leftEndShort")),
     re && h("button", { class: "small", onclick: () => { diagramJump(re.id, ix); render(); } }, "↘ " + T("rightEndShort")),
-    cur && h("button", { class: "small", onclick: () => { diagramJump(cur.id, ix); render(); } }, "★ " + T("current")));
+    cur && h("button", { class: "small", onclick: () => { diagramJump(cur.id, ix); render(); } }, "★ " + T("current")),
+    h("button", { class: "small primary", onclick: () => { state.dLevels = "all"; state.dRoot = top.id; state.dFit = true; render(); } }, "⤢ " + T("zoomOutAll")));
 
   // ---- name list (sidebar on a laptop, search results on a phone)
-  const listBox = h("div", { class: "namelist" });
-  const search = h("input", { type: "search", placeholder: T("searchTree"), value: state.treeQuery || "", oninput: (e) => { state.treeQuery = e.target.value; drawList(); } });
+  const listBox = h("div", { class: "namelist", onscroll: (e) => { state.dListScroll = e.target.scrollTop; } });
+  const search = h("input", { type: "search", placeholder: T("searchTree"), value: state.treeQuery || "", oninput: (e) => { state.treeQuery = e.target.value; state.dListScroll = 0; listBox.scrollTop = 0; drawList(); } });
   const sorted = [...state.members].sort((a, b) => a.name.localeCompare(b.name, lang));
   function drawList() {
     listBox.innerHTML = "";
@@ -322,14 +381,17 @@ function renderDiagram(main, ix, currentId) {
     const item = (m) => h("button", { class: "nl" + (m.id === state.dSel ? " on" : ""),
         onclick: () => { diagramJump(m.id, ix); render(); },
         onmouseenter: () => hoverNode(m.id, true), onmouseleave: () => hoverNode(m.id, false) },
-      h("span", { class: "dot " + (team.get(m.id) || "top") }), h("span", { class: "nm" }, m.name), h("span", { class: "muted" }, m.member_number || ""));
-    const groups = [["top", null], ["left", T("leftTeam")], ["right", T("rightTeam")]];
-    for (const [key, label] of groups) {
-      const ms = hits.filter((m) => (team.get(m.id) || "top") === key);
-      if (!ms.length) continue;
-      if (label) listBox.append(h("div", { class: "nl-head " + key }, h("span", { class: "dot " + key }), label, h("span", { class: "muted" }, ` ${ms.length}${T("people")}`)));
-      ms.forEach((m) => listBox.append(item(m)));
+      h("span", { class: "nm", title: m.name }, m.name), h("span", { class: "no" }, m.member_number || ""));
+    // The top person, then the left and right teams in two columns side by side.
+    hits.filter((m) => !team.get(m.id)).forEach((m) => listBox.append(item(m)));
+    const cols = h("div", { class: "nl-cols" });
+    for (const [key, label] of [["left", T("leftTeam")], ["right", T("rightTeam")]]) {
+      const ms = hits.filter((m) => team.get(m.id) === key);
+      const col = h("div", { class: "nl-col" }, h("div", { class: "nl-head " + key }, h("span", { class: "dot " + key }), label, h("span", { class: "muted" }, ` ${ms.length}${T("people")}`)));
+      ms.forEach((m) => col.append(item(m)));
+      cols.append(col);
     }
+    listBox.append(cols);
     if (!hits.length) listBox.append(h("div", { class: "muted count" }, `0${T("people")}`));
   }
   drawList();
@@ -352,7 +414,9 @@ function renderDiagram(main, ix, currentId) {
     if (!m) { const gw = all ? 0 : DG.GHOST_W / 2; return { ghost: true, cont: [[-gw, gw]], kids: [] }; }
     const ks = depth < levels - 1 ? ix.kids(m.id) : [];
     let slots = ks;
-    if (ks.length === 1) slots = ks[0].leg === "right" ? [null, ks[0]] : [ks[0], null];
+    // One person below: show an "open spot" box on the other side, except in the whole-tree view,
+    // where the line goes straight down (labelled with its side) so long lines don't drift sideways.
+    if (ks.length === 1 && !all) slots = ks[0].leg === "right" ? [null, ks[0]] : [ks[0], null];
     const kids = slots.map((k) => lay(k, depth + 1));
     const offs = []; const merged = [];
     kids.forEach((c, i) => {
@@ -361,26 +425,29 @@ function renderDiagram(main, ix, currentId) {
       offs.push(off);
       c.cont.forEach(([l, r], d) => { if (merged[d]) { merged[d][0] = Math.min(merged[d][0], l + off); merged[d][1] = Math.max(merged[d][1], r + off); } else merged[d] = [l + off, r + off]; });
     });
-    const mid = kids.length ? (offs[0] + offs[offs.length - 1]) / 2 : 0;
+    // Whole-tree view: keep each long line as a straight vertical column (the person sits right above
+    // whoever carries their longest line), with side branches hanging off it. Otherwise centre the parent.
+    let mid = kids.length ? (offs[0] + offs[offs.length - 1]) / 2 : 0;
+    if (all && depth > 0 && kids.length > 1) { const deep = kids.reduce((bi, c, i) => (c.cont.length > kids[bi].cont.length ? i : bi), 0); mid = offs[deep]; }
     return { m, depth, kids, offs: offs.map((o) => o - mid), more: depth === levels - 1 ? ix.size(m.id) - 1 : 0,
       cont: [[-DG.W / 2, DG.W / 2], ...merged.map(([l, r]) => [l - mid, r - mid])] };
   }
   function assign(t, x, depth) {
     if (t.ghost) { if (!all) nodes.push({ ghost: true, depth, x, y: depth * ROW }); return; }
     const node = { m: t.m, depth, x, y: depth * ROW, more: t.more }; nodes.push(node); pos.set(t.m.id, node);
-    t.kids.forEach((c, i) => { const cx = x + t.offs[i]; if (!(all && c.ghost)) edges.push({ x1: x, y1: node.y + DG.H, x2: cx, y2: (depth + 1) * ROW, ghost: !!c.ghost }); assign(c, cx, depth + 1); });
+    t.kids.forEach((c, i) => { const cx = x + t.offs[i]; edges.push({ x1: x, y1: node.y + DG.H, x2: cx, y2: (depth + 1) * ROW, ghost: !!c.ghost, side: t.kids.length === 1 ? c.m.leg : null }); assign(c, cx, depth + 1); });
   }
   const tree = lay(root, 0);
   const minX = Math.min(...tree.cont.map((c) => c[0])), maxX = Math.max(...tree.cont.map((c) => c[1]));
   assign(tree, -minX, 0);
   const width = maxX - minX + 24, height = (1 + Math.max(...nodes.map((n) => n.depth))) * ROW + 30;
 
-  if (state.dFit) { state.dFit = false; const avail = innerWidth >= 900 ? Math.min(1280, innerWidth) - 340 : innerWidth - 50; state.dZoom = Math.max(0.08, Math.min(1, avail / width)); }
   const zoom = state.dZoom || 1;
   const svg = s("svg", { viewBox: `-12 -12 ${width} ${height}`, width: width * zoom, height: height * zoom, class: "dsvg", role: "img" });
   for (const e of edges) {
     const my = (e.y1 + e.y2) / 2;
     svg.append(s("path", { d: `M${e.x1},${e.y1} V${my} H${e.x2} V${e.y2}`, class: "dedge" + (e.ghost ? " ghost" : "") }));
+    if (e.side === "left" || e.side === "right") svg.append(s("text", { x: e.x2 + 7, y: my + 5, class: "dside-t " + e.side }, T(e.side === "left" ? "sideL" : "sideR")));
   }
   for (const n of nodes) {
     if (n.ghost) {
@@ -392,11 +459,12 @@ function renderDiagram(main, ix, currentId) {
     const m = n.m, t = team.get(m.id) || "top";
     const cls = ["dnode", t, m.id === currentId && "current", m.id === state.dSel && "sel"].filter(Boolean).join(" ");
     const g = s("g", { transform: `translate(${n.x - DG.W / 2},${n.y})`, class: cls, id: "d" + m.id, tabindex: 0 },
-      s("rect", { width: DG.W, height: DG.H, rx: 10 }),
-      s("text", { x: 10, y: 24, class: "dn" }, clip(m.name, 15)),
-      s("text", { x: 10, y: 45, class: "dno" }, "#" + (m.member_number || "—")),
-      m.id === currentId && s("text", { x: DG.W - 10, y: 45, "text-anchor": "end", class: "dstar" }, "★"),
-      m.needs_check ? s("g", {}, s("circle", { cx: DG.W - 14, cy: 16, r: 9, class: "dwarn" }), s("text", { x: DG.W - 14, y: 20.5, "text-anchor": "middle", class: "dwarn-t" }, "?")) : null);
+      s("rect", { width: DG.W, height: DG.H, rx: 7 }),
+      s("text", { x: 8, y: 22, class: "dn" }, clip(m.name, m.id === currentId || m.needs_check ? 10 : 12)),
+      m.id === currentId && s("text", { x: DG.W - 7, y: 22, "text-anchor": "end", class: "dstar" }, "★"),
+      m.needs_check ? s("g", {}, s("circle", { cx: DG.W - (m.id === currentId ? 24 : 11), cy: 17, r: 7, class: "dwarn" }), s("text", { x: DG.W - (m.id === currentId ? 24 : 11), y: 21, "text-anchor": "middle", class: "dwarn-t" }, "?")) : null);
+    g.addEventListener("mouseenter", () => showCard(m, g, ix, currentId));
+    g.addEventListener("mouseleave", hideCardSoon);
     g.addEventListener("click", () => {
       if (dragged) return;
       // On a zoomed-out tree, the first tap zooms in on that spot.
@@ -405,13 +473,23 @@ function renderDiagram(main, ix, currentId) {
     });
     svg.append(g);
     if (n.more > 0) {
-      const pg = s("g", { transform: `translate(${n.x - 40},${n.y + DG.H + 8})`, class: "dmore", tabindex: 0 },
-        s("rect", { width: 80, height: 26, rx: 13 }), s("text", { x: 40, y: 18, "text-anchor": "middle" }, `▼ ${n.more}${T("people")}`));
+      const pg = s("g", { transform: `translate(${n.x - 32},${n.y + DG.H + 5})`, class: "dmore", tabindex: 0 },
+        s("rect", { width: 64, height: 20, rx: 10 }), s("text", { x: 32, y: 14, "text-anchor": "middle" }, `▼ ${n.more}${T("people")}`));
       pg.addEventListener("click", () => { state.dRoot = m.id; state.dSel = m.id; state.dScrollTo = m.id; render(); });
       svg.append(pg);
     }
   }
   svg.append(s("circle", { id: "dring", class: "dring", r: 1, style: "display:none" }));
+  // Keep the selected person easy to find when the tree is zoomed out.
+  const selPos = pos.get(state.dSel);
+  const selRing = selPos ? s("circle", { class: "dselring", cx: selPos.x, cy: selPos.y + DG.H / 2 }) : null;
+  if (selRing) svg.append(selRing);
+  function sizeSelRing() {
+    if (!selRing) return; const z = state.dZoom || 1;
+    selRing.style.display = z < 0.5 ? "" : "none";
+    selRing.setAttribute("r", Math.max(DG.W * 0.75, 30 / z)); selRing.style.strokeWidth = Math.max(4, 4 / z);
+  }
+  sizeSelRing();
   canvas = h("div", { class: "dcanvas" + (all ? " all" : "") }); canvas.append(svg); posNow = pos;
   // Zoom without redrawing, keeping the point under the cursor (or the middle) where it is.
   function liveZoom(z, cx, cy) {
@@ -419,7 +497,7 @@ function renderDiagram(main, ix, currentId) {
     const r = canvas.getBoundingClientRect();
     if (cx == null) { cx = r.left + canvas.clientWidth / 2; cy = r.top + canvas.clientHeight / 2; }
     const px = (canvas.scrollLeft + cx - r.left) / old, py = (canvas.scrollTop + cy - r.top) / old;
-    state.dZoom = z; svg.setAttribute("width", width * z); svg.setAttribute("height", height * z);
+    state.dZoom = z; svg.setAttribute("width", width * z); svg.setAttribute("height", height * z); sizeSelRing();
     canvas.scrollLeft = px * z - (cx - r.left); canvas.scrollTop = py * z - (cy - r.top);
   }
   // Pinch on a trackpad (or Ctrl + scroll) zooms; dragging with the mouse moves the tree around.
@@ -442,7 +520,7 @@ function renderDiagram(main, ix, currentId) {
     h("label", { class: "inline" }, T("levels"),
       h("select", { onchange: (e) => {
           state.dLevels = e.target.value;
-          if (e.target.value === "all") { state.dRoot = ix.roots[0].id; state.dFit = true; state.dScrollTo = state.dSel || null; }
+          if (e.target.value === "all") { state.dRoot = ix.roots[0].id; state.dFit = true; }
           else state.dZoom = 1;
           render(); } },
         [3, 4, 5, 6, 8].map((n) => h("option", { value: n, selected: n === levels }, n)),
@@ -465,7 +543,7 @@ function renderDiagram(main, ix, currentId) {
       sel.needs_check ? h("div", { class: "badge warn", style: "display:inline-block;margin-top:6px" }, T("needsCheck")) : null,
       h("div", { class: "row", style: "margin-top:10px" },
         sel.id !== state.dRoot && ix.size(sel.id) > 1 && h("button", { class: "small", onclick: () => { state.dRoot = sel.id; state.dScrollTo = sel.id; render(); } }, "▼ " + T("viewFromHere")),
-        sel.id !== currentId && h("button", { class: "small primary", onclick: () => setCurrent(sel.id) }, T("makeCurrent")),
+        personActions(sel, ix, currentId, false),
         h("button", { class: "small", onclick: () => memberActions(sel) }, T("more"))));
   }
 
@@ -482,9 +560,12 @@ function renderDiagram(main, ix, currentId) {
     h("aside", { class: "dside" }, search, listBox),
     h("section", { class: "dmain" }, jumps, crumbs, controls, canvas, legend, info)));
 
-  // Bring the chosen person into view.
+  // Bring the chosen person into view (or fit the whole tree on screen).
   const target = state.dScrollTo; state.dScrollTo = null;
+  const fit = state.dFit; state.dFit = false;
   requestAnimationFrame(() => {
+    if (state.dListScroll) listBox.scrollTop = state.dListScroll; // keep the name list where it was
+    if (fit) { liveZoom(Math.min(1, (canvas.clientWidth - 20) / width)); canvas.scrollTo({ left: 0, top: 0 }); return; }
     const n = pos.get(target || state.dRoot);
     if (n) { canvas.scrollLeft = Math.max(0, (n.x + 12) * zoom - canvas.clientWidth / 2); canvas.scrollTop = Math.max(0, (n.y + 12) * zoom - canvas.clientHeight / 3); }
     if (target && innerWidth < 900) canvas.scrollIntoView({ block: "nearest" });
