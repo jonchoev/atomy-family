@@ -265,6 +265,14 @@ function teamOf(ix) {
   }
   return team;
 }
+// Shorten each box's name until it fits inside the box (names are measured, since letter widths vary).
+function fitNames(root) {
+  for (const t of root.querySelectorAll("text.dn")) {
+    const node = t.firstChild; if (!node || node.nodeType !== 3) continue;
+    let full = node.data.replace(/…$/, "");
+    while (t.getBBox().width > DG.W - 10 && full.length > 2) { full = full.slice(0, -1).trimEnd(); node.data = full + "…"; }
+  }
+}
 function clip(str, n) { str = String(str || ""); return str.length > n ? str.slice(0, n - 1) + "…" : str; }
 
 function diagramJump(id, ix) {
@@ -460,9 +468,10 @@ function renderDiagram(main, ix, currentId) {
     const cls = ["dnode", t, m.needs_check && "check", m.id === currentId && "current", m.id === state.dSel && "sel"].filter(Boolean).join(" ");
     const g = s("g", { transform: `translate(${n.x - DG.W / 2},${n.y})`, class: cls, id: "d" + m.id, tabindex: 0 },
       s("rect", { width: DG.W, height: DG.H, rx: 7 }),
-      s("text", { x: 8, y: 22, class: "dn" }, clip(m.name, m.id === currentId && m.needs_check ? 8 : m.id === currentId || m.needs_check ? 9 : 12)),
-      m.id === currentId && s("text", { x: DG.W - 7, y: 22, "text-anchor": "end", class: "dstar" }, "★"),
-      m.needs_check ? s("text", { x: DG.W - (m.id === currentId ? 21 : 7), y: 22, "text-anchor": "end", class: "dcheck" }, "★") : null);
+      s("text", { x: DG.W / 2, y: 22, "text-anchor": "middle", class: "dn" },
+        m.name,
+        m.needs_check ? s("tspan", { class: "dcheck" }, " ★") : null,
+        m.id === currentId ? s("tspan", { class: "dstar" }, " ★") : null));
     g.addEventListener("mouseenter", () => showCard(m, g, ix, currentId));
     g.addEventListener("mouseleave", hideCardSoon);
     g.addEventListener("click", () => {
@@ -564,6 +573,7 @@ function renderDiagram(main, ix, currentId) {
   const target = state.dScrollTo; state.dScrollTo = null;
   const fit = state.dFit; state.dFit = false;
   requestAnimationFrame(() => {
+    fitNames(main);
     if (state.dListScroll) listBox.scrollTop = state.dListScroll; // keep the name list where it was
     if (fit) { liveZoom(Math.min(1, (canvas.clientWidth - 20) / width)); canvas.scrollTo({ left: 0, top: 0 }); return; }
     const n = pos.get(target || state.dRoot);
