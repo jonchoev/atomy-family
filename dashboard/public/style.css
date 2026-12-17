@@ -2,21 +2,21 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--ink); background: var(--bg); font-size: 17px; line-height: 1.5; }
 /* Atomy-style header: white brand bar, then a blue menu ribbon */
-:root { --atomy: #12409a; --atomy-dark: #0c2f73; }
+:root { --atomy: #00b5ef; --atomy-dark: #0093c9; }
 header#top { position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .brandbar { background: #fff; border-bottom: 1px solid var(--line); }
 .brand-in, .ribbon-in { max-width: 1320px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; }
-.brand-in { justify-content: space-between; height: 58px; }
-.brand { display: flex; align-items: baseline; gap: 12px; }
-.logo { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: var(--atomy); font-family: "Helvetica Neue", Arial, sans-serif; }
+.brand-in { justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { height: 52px; width: auto; display: block; }
 .brand-sub { font-size: 14px; color: var(--muted); font-weight: 600; border-left: 1px solid var(--line); padding-left: 12px; }
 .langbtn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 14px; cursor: pointer; }
 .ribbon { background: var(--atomy); }
 .ribbon-in { gap: 4px; }
-.ribbon button { border: 0; background: transparent; color: rgba(255,255,255,.82); font-size: 16px; font-weight: 600; padding: 13px 22px; cursor: pointer; border-bottom: 3px solid transparent; }
+.ribbon button { border: 0; background: transparent; color: rgba(255,255,255,.9); font-size: 16px; font-weight: 600; padding: 13px 22px; cursor: pointer; border-bottom: 3px solid transparent; }
 .ribbon button:hover { color: #fff; background: rgba(255,255,255,.08); }
 .ribbon button.active { color: #fff; background: var(--atomy-dark); border-bottom-color: #fff; }
-@media (max-width: 600px) { .brand-in { height: 50px; } .logo { font-size: 24px; } .brand-sub { font-size: 12px; } .ribbon-in { padding: 0; } .ribbon button { flex: 1; padding: 12px 4px; font-size: 15px; } }
+@media (max-width: 600px) { .brand-in { height: 52px; } .logo { height: 42px; } .brand-sub { font-size: 12px; } .ribbon-in { padding: 0; } .ribbon button { flex: 1; padding: 12px 4px; font-size: 15px; } }
 main { max-width: 760px; margin: 0 auto; padding: 18px 14px 80px; }
 h2 { font-size: 22px; margin: 4px 0 14px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
@@ -137,3 +137,8 @@ label.inline select { width: auto; padding: 5px 8px; }
 .dcheck { fill: #d32f2f; font-weight: 700; font-size: 13px; }
 .nl-check { color: #d32f2f; font-weight: 700; }
 .lg-check { display: inline-block; width: 16px; height: 16px; border-radius: 4px; background: #fde4e4; border: 2px solid #d32f2f; color: #d32f2f; font-size: 10px; line-height: 12px; text-align: center; font-weight: 700; }
+
+/* Page background: Atomy world map, with the content on a soft panel so text stays readable */
+body { background: #00a1e4 url("bg.webp") center top / cover fixed no-repeat; }
+main { background: rgba(247,247,245,.94); border-radius: 16px; margin-top: 18px; margin-bottom: 24px; padding-bottom: 40px; box-shadow: 0 6px 24px rgba(0,40,80,.18); }
+@media (max-width: 600px) { main { margin: 0; border-radius: 0; } }
