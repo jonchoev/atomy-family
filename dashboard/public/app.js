@@ -477,8 +477,9 @@ function renderDiagram(main, ix, currentId) {
     g.addEventListener("click", () => {
       if (dragged) return;
       // On a zoomed-out tree, the first tap zooms in on that spot.
-      if ((state.dZoom || 1) < 0.5) { state.dSel = m.id; state.dZoom = 0.9; state.dScrollTo = m.id; render(); return; }
-      state.dSel = m.id; render();
+      // (Not on phones: there a tap only picks the person and the tree stays exactly where it is.)
+      if ((state.dZoom || 1) < 0.5 && !matchMedia("(hover: none)").matches) { state.dSel = m.id; state.dZoom = 0.9; state.dScrollTo = m.id; render(); return; }
+      state.dSel = m.id; state.dKeepView = { l: canvas.scrollLeft, t: canvas.scrollTop, y: scrollY }; render();
     });
     svg.append(g);
     if (n.more > 0) {
@@ -569,12 +570,16 @@ function renderDiagram(main, ix, currentId) {
     h("aside", { class: "dside" }, search, listBox),
     h("section", { class: "dmain" }, jumps, crumbs, controls, canvas, legend, info)));
 
+  // Picking someone on the tree keeps the tree (and the page) exactly where they were.
+  const keep = state.dKeepView; state.dKeepView = null;
+  if (keep) { canvas.scrollLeft = keep.l; canvas.scrollTop = keep.t; scrollTo(0, keep.y); }
   // Bring the chosen person into view (or fit the whole tree on screen).
   const target = state.dScrollTo; state.dScrollTo = null;
   const fit = state.dFit; state.dFit = false;
   requestAnimationFrame(() => {
     fitNames(main);
     if (state.dListScroll) listBox.scrollTop = state.dListScroll; // keep the name list where it was
+    if (keep) { canvas.scrollLeft = keep.l; canvas.scrollTop = keep.t; return; }
     if (fit) { liveZoom(Math.min(1, (canvas.clientWidth - 20) / width)); canvas.scrollTo({ left: 0, top: 0 }); return; }
     const n = pos.get(target || state.dRoot);
     if (n) { canvas.scrollLeft = Math.max(0, (n.x + 12) * zoom - canvas.clientWidth / 2); canvas.scrollTop = Math.max(0, (n.y + 12) * zoom - canvas.clientHeight / 3); }
