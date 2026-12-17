@@ -15,6 +15,8 @@ export default {
     if (url.pathname.startsWith("/hi/api/")) {
       try { return await publicRoute(request, env, url); } catch (e) { console.error(e); return json({ error: "Something went wrong" }, 500); }
     }
+    // The public page's logo is the dashboard's own logo file.
+    if (url.pathname === "/hi/logo.webp") return env.ASSETS.fetch(new Request(new URL("/logo.webp", url), request));
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     const email = await authorize(request, env);
