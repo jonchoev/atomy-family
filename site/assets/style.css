@@ -1,0 +1,19 @@
+:root { --green: #1a7f4b; --ink: #1d1d1f; --muted: #6e6e73; --bg: #f7f7f5; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "PingFang SC", "Hiragino Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
+main { max-width: 640px; margin: 0 auto; padding: 20px 18px 48px; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.langs button { border: 1px solid #d2d2d7; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+.langs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+h1 { font-size: 26px; margin: 8px 0 8px; }
+.summary { font-size: 17px; }
+.price { font-size: 20px; font-weight: 600; margin: 8px 0; }
+img.product { width: 100%; border-radius: 14px; background: #fff; }
+ul.details { padding-left: 20px; }
+.buy { display: block; text-align: center; background: var(--green); color: #fff; text-decoration: none; font-weight: 600; font-size: 18px; padding: 16px; border-radius: 14px; margin: 24px 0 6px; }
+.note { text-align: center; color: var(--muted); font-size: 13px; }
+.placeholder { background: #fff4d6; border: 1px solid #f0d58a; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.grid { list-style: none; padding: 0; display: grid; gap: 10px; }
+.grid a { display: block; background: #fff; padding: 14px 16px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.back { color: var(--muted); font-size: 14px; }
+@media print { .langs, .back { display: none; } }

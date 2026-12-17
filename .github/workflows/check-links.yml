@@ -1,0 +1,32 @@
+name: Weekly Atomy link check
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"   # Mondays, 9 AM US Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: check
+        run: python scripts/check_links.py
+        continue-on-error: true
+      - name: Open an issue if links broke
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f broken.md ]; then
+            gh issue create --title "Broken Atomy product links" --body-file broken.md
+          else
+            gh issue create --title "Atomy link check failed" --body "The weekly link check failed. See the Actions log."
+          fi

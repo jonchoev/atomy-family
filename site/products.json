@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "siteUrl": "https://jonchoev.github.io/atomy-family",
+    "atomyCountry": "us",
+    "languages": ["en", "ko", "zh", "es", "ja"]
+  },
+  "products": [
+    {
+      "id": "sample-toner",
+      "placeholder": true,
+      "atomyUrl": "https://www.atomy.com/us/",
+      "image": "",
+      "price": "",
+      "name": {
+        "en": "Sample Product (replace me)",
+        "ko": "샘플 제품 (교체 예정)",
+        "zh": "示例产品（待替换）",
+        "es": "Producto de ejemplo (reemplazar)",
+        "ja": "サンプル商品（差し替え予定）"
+      },
+      "summary": {
+        "en": "This is a placeholder so the page layout can be checked. Real product details will be copied from the official Atomy site.",
+        "ko": "페이지 레이아웃 확인용 샘플입니다. 실제 제품 정보는 애터미 공식 사이트에서 가져옵니다.",
+        "zh": "这是用于检查页面布局的示例。真实产品信息将从艾多美官方网站获取。",
+        "es": "Este es un ejemplo para revisar el diseño. Los datos reales se copiarán del sitio oficial de Atomy.",
+        "ja": "レイアウト確認用のサンプルです。実際の商品情報はアトミ公式サイトから取得します。"
+      },
+      "details": {
+        "en": ["Size: —", "How to use: —", "Key ingredients: —"],
+        "ko": ["용량: —", "사용법: —", "주요 성분: —"],
+        "zh": ["规格：—", "使用方法：—", "主要成分：—"],
+        "es": ["Tamaño: —", "Modo de uso: —", "Ingredientes clave: —"],
+        "ja": ["容量：—", "使い方：—", "主な成分：—"]
+      }
+    }
+  ]
+}

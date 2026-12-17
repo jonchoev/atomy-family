@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomy product</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <div class="langs" id="langs"></div>
+  <div id="content"></div>
+  <p><a class="back" id="back" href="../">All products</a></p>
+</main>
+<script src="../assets/i18n.js"></script>
+<script>
+(async () => {
+  const data = await loadProducts("../");
+  const langs = data.settings.languages;
+  const id = new URLSearchParams(location.search).get("id");
+  const p = data.products.find(x => x.id === id);
+  const content = document.getElementById("content");
+
+  function render(lang) {
+    document.documentElement.lang = lang;
+    langBar(document.getElementById("langs"), langs, lang, render);
+    const ui = UI[lang] || UI.en;
+    document.getElementById("back").textContent = ui.all;
+    if (!p) { content.innerHTML = `<p>${ui.notFound}</p>`; return; }
+    document.title = t(p.name, lang);
+    content.innerHTML = "";
+    if (p.placeholder) {
+      const w = document.createElement("p"); w.className = "placeholder";
+      w.textContent = "Placeholder product: details not filled in yet."; content.appendChild(w);
+    }
+    if (p.image) { const im = document.createElement("img"); im.className = "product"; im.src = p.image; im.alt = t(p.name, lang); content.appendChild(im); }
+    const h = document.createElement("h1"); h.textContent = t(p.name, lang); content.appendChild(h);
+    if (p.price) { const pr = document.createElement("p"); pr.className = "price"; pr.textContent = p.price; content.appendChild(pr); }
+    const s = document.createElement("p"); s.className = "summary"; s.textContent = t(p.summary, lang); content.appendChild(s);
+    const items = t(p.details, lang) || [];
+    if (items.length) {
+      const h2 = document.createElement("h2"); h2.textContent = ui.details; content.appendChild(h2);
+      const ul = document.createElement("ul"); ul.className = "details";
+      for (const d of items) { const li = document.createElement("li"); li.textContent = d; ul.appendChild(li); }
+      content.appendChild(ul);
+    }
+    const a = document.createElement("a"); a.className = "buy"; a.href = p.atomyUrl; a.rel = "noopener"; a.textContent = ui.buy; content.appendChild(a);
+    const n = document.createElement("p"); n.className = "note"; n.textContent = ui.note; content.appendChild(n);
+  }
+  render(pickLang(langs));
+})();
+</script>
+</body>
+</html>

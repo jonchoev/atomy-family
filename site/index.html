@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomy products</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div class="langs" id="langs"></div>
+  <h1 id="title">All products</h1>
+  <ul class="grid" id="list"></ul>
+</main>
+<script src="assets/i18n.js"></script>
+<script>
+(async () => {
+  const data = await loadProducts("");
+  const langs = data.settings.languages;
+  function render(lang) {
+    document.documentElement.lang = lang;
+    langBar(document.getElementById("langs"), langs, lang, render);
+    document.getElementById("title").textContent = (UI[lang] || UI.en).all;
+    const list = document.getElementById("list"); list.innerHTML = "";
+    for (const p of data.products) {
+      const li = document.createElement("li"); const a = document.createElement("a");
+      a.href = "p/?id=" + encodeURIComponent(p.id) + "&lang=" + lang;
+      a.textContent = t(p.name, lang); li.appendChild(a); list.appendChild(li);
+    }
+  }
+  render(pickLang(langs));
+})();
+</script>
+</body>
+</html>
