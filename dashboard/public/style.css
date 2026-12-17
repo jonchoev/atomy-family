@@ -200,9 +200,17 @@ main { transition: opacity .15s linear; }
 .semmonth { min-width: 120px; text-align: center; font-size: 17px; }
 .semgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 18px; background: rgba(255,255,255,.92); padding: 10px; border-radius: 12px; }
 .semwk { text-align: center; font-size: 12px; color: #6e6e73; padding-bottom: 2px; }
-.semday { position: relative; border: 1px solid #e5e5ea; background: #fff; border-radius: 8px; padding: 8px 0 14px; font-size: 15px; color: #8e8e93; }
-.semday.has { color: #1d1d1f; border-color: #00b5ef; cursor: pointer; }
-.semday.has em { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font-style: normal; font-size: 11px; background: #00b5ef; color: #fff; border-radius: 8px; padding: 0 6px; line-height: 15px; }
+.semday { position: relative; border: 1px solid #e5e5ea; background: #fff; border-radius: 8px; padding: 6px 0 20px; min-height: 52px; font-size: 15px; color: #8e8e93; }
+.semday.has { color: #1d1d1f; border-color: #9fd8f0; cursor: pointer; }
+.semdots { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 2px; flex-wrap: wrap; }
+.semdots em { font-style: normal; font-size: 11px; color: #fff; border-radius: 8px; padding: 0 5px; line-height: 15px; }
+.semchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.semchip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; border: 2px solid var(--rc); background: #fff; font-size: 14px; }
+.semchip i { width: 10px; height: 10px; border-radius: 50%; background: var(--rc); }
+.semchip .x { color: #8e8e93; margin-left: 2px; }
+.semctl select.semadd { padding: 6px 8px; font-size: 14px; border-radius: 20px; }
+.semitem { border-left: 4px solid var(--rc); padding-left: 10px; margin: 4px 0; }
+.semtag { flex: 0 0 auto; background: var(--rc); color: #fff; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 1px 6px; }
 .semday.today { outline: 2px solid #0a6fae; }
 .semday:disabled { cursor: default; }
 .semdate { background: rgba(255,255,255,.95); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; scroll-margin-top: 80px; }
@@ -214,4 +222,4 @@ main { transition: opacity .15s linear; }
 .semtitle { flex: 1; }
 .semmore { padding: 0 0 10px 0; display: grid; gap: 8px; }
 .semmore[hidden] { display: none; }
-@media (max-width: 600px) { .semday { padding: 6px 0 13px; font-size: 14px; } .semhead { flex-direction: column; gap: 2px; } .semmonth { min-width: 0; } }
+@media (max-width: 600px) { .semday { padding: 4px 0 18px; font-size: 14px; min-height: 0; } .semdots em { font-size: 10px; padding: 0 3px; } .semhead { flex-wrap: wrap; gap: 2px 8px; } .semtitle { flex-basis: 100%; } .semmonth { min-width: 0; } }
