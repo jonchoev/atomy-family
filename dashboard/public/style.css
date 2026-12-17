@@ -223,3 +223,4 @@ main { transition: opacity .15s linear; }
 .semmore { padding: 0 0 10px 0; display: grid; gap: 8px; }
 .semmore[hidden] { display: none; }
 @media (max-width: 600px) { .semday { padding: 4px 0 18px; font-size: 14px; min-height: 0; } .semdots em { font-size: 10px; padding: 0 3px; } .semhead { flex-wrap: wrap; gap: 2px 8px; } .semtitle { flex-basis: 100%; } .semmonth { min-width: 0; } }
+/* build 2026-12-17c */
