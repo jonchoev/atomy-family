@@ -14,7 +14,7 @@ const TEXT = {
     compose: "메시지 쓰기", to: "받는 사람", writeHere: "여기에 메시지를 쓰세요", start: "보내기 시작", history: "지난 메시지",
     sendKakao: "복사 후 카톡 열기", sendText: "문자 보내기", sendEmailAll: "이메일 한 번에 보내기 (숨은참조)", markDone: "보냄 표시",
     progress: "보냄", copied: "메시지를 복사했어요. 카톡에서 붙여넣기 하세요.", back: "뒤로", noPhone: "전화번호 없음", noEmail: "이메일 없음",
-    signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
+    signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
   },
   en: {
     tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어",
@@ -28,7 +28,7 @@ const TEXT = {
     compose: "Write a message", to: "To", writeHere: "Write your message here", start: "Start sending", history: "Past messages",
     sendKakao: "Copy & open KakaoTalk", sendText: "Send text", sendEmailAll: "Email everyone at once (BCC)", markDone: "Mark sent",
     progress: "sent", copied: "Message copied. Paste it in KakaoTalk.", back: "Back", noPhone: "No phone", noEmail: "No email",
-    signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
+    signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", signedOut: "Please sign in. Tap the button, then enter the code we email you.", signIn: "Sign in", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
   },
 };
 let lang = localStorage.getItem("dash-lang") || "ko";
@@ -56,9 +56,17 @@ async function api(path, opts = {}) {
     body: opts.body ? JSON.stringify(opts.body) : undefined,
     credentials: "same-origin",
   });
-  if (r.status === 401) { location.reload(); throw new Error("signed out"); }
+  if (r.status === 401) { signedOut(); throw new Error("signed out"); }
   if (!r.ok) { toast(T("error")); throw new Error(await r.text()); }
   return r.json();
+}
+function signedOut() {
+  const main = $("#main"); main.innerHTML = "";
+  const box = document.createElement("div"); box.className = "card";
+  const p = document.createElement("p"); p.textContent = T("signedOut");
+  const b = document.createElement("button"); b.textContent = T("signIn");
+  b.addEventListener("click", () => location.reload());
+  box.append(p, b); main.append(box);
 }
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
@@ -461,4 +469,4 @@ document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("cli
 }));
 $("#langBtn").addEventListener("click", () => { lang = lang === "ko" ? "en" : "ko"; localStorage.setItem("dash-lang", lang); render(); });
 
-loadAll().then(render).catch((e) => { console.error(e); $("#main").textContent = T("error"); });
+loadAll().then(render).catch((e) => { console.error(e); if (e.message !== "signed out") $("#main").textContent = T("error"); });
