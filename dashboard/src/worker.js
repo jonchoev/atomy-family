@@ -2,7 +2,7 @@
 // The page files in public/ are served by Cloudflare's static assets.
 // Every /api request must carry a valid Cloudflare Access login for an allowed email.
 
-const MEMBER_FIELDS = ["name", "member_number", "parent_id", "leg", "joined_on", "notes"];
+const MEMBER_FIELDS = ["name", "member_number", "parent_id", "leg", "joined_on", "grade", "center", "needs_check", "notes"];
 const CONTACT_FIELDS = ["name", "grp", "phone", "email", "kakao_name", "preferred", "lang", "member_id", "notes"];
 
 export default {

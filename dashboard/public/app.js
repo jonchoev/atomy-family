@@ -14,7 +14,7 @@ const TEXT = {
     compose: "메시지 쓰기", to: "받는 사람", writeHere: "여기에 메시지를 쓰세요", start: "보내기 시작", history: "지난 메시지",
     sendKakao: "복사 후 카톡 열기", sendText: "문자 보내기", sendEmailAll: "이메일 한 번에 보내기 (숨은참조)", markDone: "보냄 표시",
     progress: "보냄", copied: "메시지를 복사했어요. 카톡에서 붙여넣기 하세요.", back: "뒤로", noPhone: "전화번호 없음", noEmail: "이메일 없음",
-    signedInAs: "로그인:", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
+    signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
   },
   en: {
     tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어",
@@ -28,7 +28,7 @@ const TEXT = {
     compose: "Write a message", to: "To", writeHere: "Write your message here", start: "Start sending", history: "Past messages",
     sendKakao: "Copy & open KakaoTalk", sendText: "Send text", sendEmailAll: "Email everyone at once (BCC)", markDone: "Mark sent",
     progress: "sent", copied: "Message copied. Paste it in KakaoTalk.", back: "Back", noPhone: "No phone", noEmail: "No email",
-    signedInAs: "Signed in:", error: "Something went wrong. Please try again.", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
+    signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
   },
 };
 let lang = localStorage.getItem("dash-lang") || "ko";
@@ -114,46 +114,152 @@ const memberFields = () => [
   { key: "member_number", label: T("memberNo") },
   { key: "leg", label: T("leg"), options: [["", T("none")], ["left", T("left")], ["right", T("right")]] },
   { key: "joined_on", label: T("joined"), type: "date" },
+  { key: "grade", label: T("grade") },
   { key: "notes", label: T("notes"), type: "textarea" },
 ];
 
+function treeIndex() {
+  const byId = new Map(state.members.map((m) => [m.id, m]));
+  const byParent = new Map();
+  for (const m of state.members) {
+    const k = m.parent_id && byId.has(m.parent_id) ? m.parent_id : 0;
+    if (!byParent.has(k)) byParent.set(k, []);
+    byParent.get(k).push(m);
+  }
+  const legOrder = { left: 0, right: 2 };
+  const kids = (id) => (byParent.get(id) || []).sort((a, b) => (legOrder[a.leg] ?? 1) - (legOrder[b.leg] ?? 1) || a.id - b.id);
+  const sizeMemo = new Map();
+  const size = (id) => {
+    if (sizeMemo.has(id)) return sizeMemo.get(id);
+    // iterative to cope with very deep lines
+    let n = 0; const stack = [id];
+    while (stack.length) { const x = stack.pop(); n++; for (const k of byParent.get(x) || []) stack.push(k.id); }
+    sizeMemo.set(id, n); return n;
+  };
+  const roots = byParent.get(0) || [];
+  // Height of each person's sub-tree (iterative; lines can be 150+ people long).
+  const depthMemo = new Map();
+  const depth = (id) => {
+    if (depthMemo.has(id)) return depthMemo.get(id);
+    const order = []; const stack = [id];
+    while (stack.length) { const x = stack.pop(); order.push(x); for (const k of byParent.get(x) || []) stack.push(k.id); }
+    for (let i = order.length - 1; i >= 0; i--) {
+      const x = order[i];
+      depthMemo.set(x, 1 + Math.max(0, ...(byParent.get(x) || []).map((k) => depthMemo.get(k.id) || 0)));
+    }
+    return depthMemo.get(id);
+  };
+  // The child that carries the longest line down.
+  const mainChild = (id) => kids(id).reduce((best, k) => (!best || depth(k.id) > depth(best.id) ? k : best), null);
+  // Bottom of the longest line on one side of the top person: where new people usually go.
+  const lineEnd = (side) => {
+    const top = roots[0]; if (!top) return null;
+    let cur = kids(top.id).find((k) => k.leg === side); if (!cur) return null;
+    for (let next; (next = mainChild(cur.id)); ) cur = next;
+    return cur;
+  };
+  const ancestors = (id) => { const out = []; let m = byId.get(id); while (m && m.parent_id && byId.has(m.parent_id)) { m = byId.get(m.parent_id); out.push(m.id); } return out; };
+  return { byId, kids, size, roots, lineEnd, ancestors, mainChild };
+}
+
 function renderTree() {
   const main = $("#main");
+  const ix = treeIndex();
   const currentId = Number(state.settings.signup_member_id || 0);
-  const current = state.members.find((m) => m.id === currentId);
+  const current = ix.byId.get(currentId);
+  if (!state.treeOpen) state.treeOpen = new Set();
 
   main.append(h("div", { class: "card hero" },
     h("div", { class: "muted" }, T("signupNow")),
     current
       ? [h("div", { class: "num" }, current.member_number || "—"), h("div", { class: "who" }, current.name),
-         h("button", { class: "small", style: "margin-top:8px", onclick: () => { navigator.clipboard?.writeText(current.member_number || ""); toast("✓"); } }, "Copy")]
+         h("div", { class: "row", style: "justify-content:center;margin-top:8px" },
+           h("button", { class: "small", onclick: () => { navigator.clipboard?.writeText(current.member_number || ""); toast("✓"); } }, T("copy")),
+           h("button", { class: "small", onclick: () => showInTree(current.id) }, T("showInTree")))]
       : h("p", { class: "muted" }, T("noSignup"))));
 
-  const byParent = new Map();
-  for (const m of state.members) {
-    const k = m.parent_id || 0;
-    if (!byParent.has(k)) byParent.set(k, []);
-    byParent.get(k).push(m);
+  // The ends of the far-left and far-right lines, where new people usually go.
+  const ends = [["left", T("leftEnd")], ["right", T("rightEnd")]].map(([side, label]) => [label, ix.lineEnd(side)]).filter(([, m]) => m);
+  if (ends.length) main.append(h("div", { class: "card" }, ends.map(([label, m]) => h("div", { class: "row", style: "padding:4px 0" },
+    h("div", { style: "flex:1" }, h("div", { class: "muted" }, label), h("b", {}, m.name), " ", h("span", { class: "muted" }, "#" + (m.member_number || "—"))),
+    m.id === currentId ? h("span", { class: "badge" }, T("current")) : h("button", { class: "small", onclick: () => setCurrent(m.id) }, T("makeCurrent"))))));
+
+  // Search
+  const results = h("div", { class: "list", style: "margin-top:8px" });
+  const search = h("input", { placeholder: T("searchTree"), value: state.treeQuery || "", oninput: (e) => { state.treeQuery = e.target.value; drawResults(); } });
+  function drawResults() {
+    results.innerHTML = "";
+    const q = (state.treeQuery || "").trim().toLowerCase(); if (!q) return;
+    state.members.filter((m) => (m.name + " " + (m.member_number || "")).toLowerCase().includes(q)).slice(0, 15).forEach((m) =>
+      results.append(h("div", { class: "item" }, h("div", { class: "main" }, h("b", {}, m.name), " ", h("span", { class: "muted" }, "#" + (m.member_number || ""))),
+        h("button", { class: "small", onclick: () => showInTree(m.id) }, T("showInTree")))));
   }
-  const legOrder = { left: 0, null: 1, right: 2 };
-  const kids = (id) => (byParent.get(id) || []).sort((a, b) => (legOrder[a.leg] ?? 1) - (legOrder[b.leg] ?? 1) || a.id - b.id);
+  main.append(h("div", { class: "row", style: "margin:18px 0 8px" }, h("h2", { style: "margin:0" }, T("tree")), h("span", { class: "muted" }, `${state.members.length}${T("people")}`),
+    h("span", { class: "spacer" }), !ix.roots.length && h("button", { class: "small", onclick: () => addMember(null) }, "+ " + T("addTop"))));
+  main.append(search, results); drawResults();
 
-  const nodeEl = (m) => h("li", {},
-    h("div", { class: "node" + (m.id === currentId ? " current" : "") },
-      h("span", { class: "name" }, m.name),
-      m.member_number && h("span", { class: "muted" }, "#" + m.member_number),
-      m.leg && h("span", { class: "badge gray" }, T(m.leg)),
-      m.id === currentId && h("span", { class: "badge" }, T("current")),
+  if (!ix.roots.length) { main.append(h("p", { class: "muted" }, T("emptyTree"))); return; }
+
+  const nodeEl = (m, label) => h("button", { class: "tnode" + (m.id === currentId ? " current" : "") + (m.id === state.treeFocus ? " focus" : ""), id: "m" + m.id, onclick: () => memberActions(m) },
+    label && h("span", { class: "badge gray" }, label),
+    h("span", { class: "name" }, m.name), h("span", { class: "muted" }, " #" + (m.member_number || "—")),
+    m.needs_check ? h("span", { class: "badge warn", title: T("needsCheck") }, "?") : null,
+    m.id === currentId && h("span", { class: "badge" }, T("current")));
+
+  // Draw a line of people top to bottom. At a split, the side branches are tucked in (tap to open)
+  // and the longest line carries on at the same indent, so 150-person lines stay readable on a phone.
+  function chain(start, container, label) {
+    let m = start, lab = label;
+    for (;;) {
+      container.append(nodeEl(m, lab)); lab = null;
+      const ks = ix.kids(m.id);
+      if (!ks.length) return;
+      const main = ks.length === 1 ? ks[0] : ix.mainChild(m.id);
+      const others = ks.filter((k) => k !== main);
+      if (others.length) {
+        const open = state.treeOpen.has(m.id), id = m.id;
+        container.append(h("button", { class: "split", onclick: () => { open ? state.treeOpen.delete(id) : state.treeOpen.add(id); render(); } },
+          (open ? "▾ " : "▸ ") + others.map((k) => `${T(k.leg || "none")} ${T("branch")} ${ix.size(k.id)}${T("people")}`).join(" · ")));
+        if (open) for (const k of others) { const sub = h("div", { class: "branch" }); container.append(sub); chain(k, sub, T(k.leg || "none")); }
+        lab = T(main.leg || "none");
+      }
+      m = main;
+    }
+  }
+  const wrap = h("div", { class: "treewrap" });
+  ix.roots.forEach((r) => chain(r, wrap, null));
+  main.append(wrap);
+  if (state.treeFocus) setTimeout(() => document.getElementById("m" + state.treeFocus)?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
+}
+
+function showInTree(id) {
+  const ix = treeIndex();
+  state.treeOpen = state.treeOpen || new Set();
+  // Open only the splits where the path leaves the main line.
+  let child = id;
+  for (const a of ix.ancestors(id)) { if (ix.mainChild(a)?.id !== child) state.treeOpen.add(a); child = a; }
+  state.treeFocus = id; state.tab = "tree"; render();
+}
+
+function memberActions(m) {
+  const ix = treeIndex();
+  const currentId = Number(state.settings.signup_member_id || 0);
+  const parent = ix.byId.get(m.parent_id);
+  const dlg = $("#dlg"), form = $("#dlgForm");
+  form.innerHTML = "";
+  form.append(h("h2", {}, m.name),
+    h("p", {}, h("b", {}, "#" + (m.member_number || "—")), " ", h("button", { type: "button", class: "small", onclick: () => { navigator.clipboard?.writeText(m.member_number || ""); toast("✓"); } }, T("copy"))),
+    h("p", { class: "muted" }, [m.grade, m.joined_on && `${T("joined")} ${m.joined_on}`, m.center, parent && `${T("under")} ${parent.name} (${T(m.leg || "none")})`, `${T("below")} ${ix.size(m.id) - 1}${T("people")}`].filter(Boolean).join(" · ")),
+    m.needs_check ? h("p", { class: "badge warn" }, T("needsCheck")) : null,
+    m.notes ? h("p", { style: "white-space:pre-wrap" }, m.notes) : null,
+    h("div", { class: "row", style: "margin-top:12px" },
+      m.id !== currentId && h("button", { type: "button", class: "primary", onclick: () => { dlg.close(); setCurrent(m.id); } }, T("makeCurrent")),
+      h("button", { type: "button", onclick: () => { dlg.close(); addMember(m.id); } }, "+ " + T("addUnder")),
+      h("button", { type: "button", onclick: () => { dlg.close(); editMember(m); } }, T("edit")),
       h("span", { class: "spacer" }),
-      h("button", { class: "small", onclick: () => addMember(m.id) }, "+ " + T("addUnder")),
-      m.id !== currentId && h("button", { class: "small", onclick: () => setCurrent(m.id) }, T("makeCurrent")),
-      h("button", { class: "small ghost", onclick: () => editMember(m) }, T("edit"))),
-    kids(m.id).length ? h("ul", {}, kids(m.id).map(nodeEl)) : null);
-
-  const roots = state.members.filter((m) => !m.parent_id || !state.members.some((x) => x.id === m.parent_id));
-  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("tree")), h("span", { class: "spacer" }),
-    h("button", { class: "small", onclick: () => addMember(null) }, "+ " + T("addTop"))));
-  main.append(roots.length ? h("ul", { class: "tree" }, roots.map(nodeEl)) : h("p", { class: "muted" }, T("emptyTree")));
+      h("button", { value: "cancel" }, T("cancel"))));
+  dlg.onclose = null;
+  dlg.showModal();
 }
 
 async function addMember(parentId) {
@@ -161,8 +267,8 @@ async function addMember(parentId) {
   if (!v || !v.name) return;
   const row = await api("members", { method: "POST", body: { ...v, parent_id: parentId } });
   state.members.push(row);
-  // A newly added person usually becomes the next sign-up number; offer it.
-  if (row.member_number && confirm(`${row.name}: ${T("makeCurrent")}?`)) await setCurrent(row.id);
+  // Adding below the current sign-up person makes the newcomer the next sign-up number.
+  if (parentId && parentId === Number(state.settings.signup_member_id) && row.member_number) { await setCurrent(row.id); toast(T("advanced")); }
   else render();
 }
 async function editMember(m) {
@@ -177,7 +283,7 @@ async function editMember(m) {
 }
 async function setCurrent(id) {
   await api("settings", { method: "PUT", body: { signup_member_id: id } });
-  state.settings.signup_member_id = String(id); render();
+  state.settings.signup_member_id = String(id); state.treeFocus = id; render();
 }
 async function formDialogWithDelete(title, fields, values, onDelete) {
   const p = formDialog(title, fields, values);

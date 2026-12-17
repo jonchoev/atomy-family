@@ -6,9 +6,13 @@ CREATE TABLE IF NOT EXISTS members (
   parent_id INTEGER REFERENCES members(id) ON DELETE SET NULL, -- who they were placed under
   leg TEXT,                    -- 'left', 'right' or NULL, if Atomy placement uses legs
   joined_on TEXT,              -- YYYY-MM-DD
+  grade TEXT,                  -- Atomy grade, e.g. Consumer, Agent, Dealer
+  center TEXT,                 -- Atomy center/branch
+  needs_check INTEGER NOT NULL DEFAULT 0, -- 1 if the imported position looked unclear
   notes TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS members_parent ON members(parent_id);
 
 -- People Mom messages. A contact can also be a member of the tree.
 CREATE TABLE IF NOT EXISTS contacts (
