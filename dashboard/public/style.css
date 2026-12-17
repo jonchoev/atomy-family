@@ -141,7 +141,7 @@ label.inline select { width: auto; padding: 5px 8px; }
 .lg-check { display: inline-block; width: 16px; height: 16px; border-radius: 4px; background: #fde4e4; border: 2px solid #d32f2f; color: #d32f2f; font-size: 10px; line-height: 12px; text-align: center; font-weight: 700; }
 
 /* Page background: Atomy world map, with the content on a soft panel so text stays readable */
-body { background: #00a1e4 url("bg.webp") center top / cover fixed no-repeat; }
+body { background: #00a1e4 url("bg.svg") center top / cover fixed no-repeat; }
 main { background: rgba(247,247,245,.94); border-radius: 16px; margin-top: 18px; margin-bottom: 24px; padding-bottom: 40px; box-shadow: 0 6px 24px rgba(0,40,80,.18); }
 @media (max-width: 600px) { main { margin: 0; border-radius: 0; } }
 /* Ribbon with many tabs: one line that scrolls sideways on small screens */
