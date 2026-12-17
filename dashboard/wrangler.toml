@@ -1,6 +1,9 @@
 name = "atomy-dashboard"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+# ACCESS_TEAM_DOMAIN, ACCESS_AUD and ALLOWED_EMAILS are set in the Cloudflare dashboard
+# (Worker > Settings > Variables), not here, so emails never land in the repo.
+keep_vars = true
 
 [assets]
 directory = "public"
@@ -11,9 +14,3 @@ run_worker_first = ["/api/*"]
 binding = "DB"
 database_name = "atomy-dashboard"
 database_id = "d40037a2-78fa-44a1-85aa-b70b76964795"   # filled in by setup, see README
-
-[vars]
-# Set these after creating the Cloudflare Access application (see README).
-ACCESS_TEAM_DOMAIN = ""   # e.g. yourteam.cloudflareaccess.com
-ACCESS_AUD = ""           # the Access application's "Application Audience (AUD) Tag"
-ALLOWED_EMAILS = ""       # comma-separated: Mom's email and yours
