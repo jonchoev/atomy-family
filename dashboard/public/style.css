@@ -192,3 +192,26 @@ main { transition: opacity .15s linear; }
 .wmap[data-on="hq"] circle[data-r="hq"], .wmap[data-on="ap"] circle[data-r="ap"], .wmap[data-on="na"] circle[data-r="na"], .wmap[data-on="sa"] circle[data-r="sa"], .wmap[data-on="eu"] circle[data-r="eu"] { opacity: 1; fill: #fff; }
 @media (max-width: 600px) { #mapzone { min-height: 0; padding-top: 90px; } .regions { gap: 8px; } .regions button { min-width: 0; flex: 1 1 40%; padding: 12px 8px; font-size: 14px; } #mapzone h2 { font-size: 22px; } }
 @media print { #mapzone { display: none !important; } }
+
+/* Atomy seminar calendar */
+.semctl { gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.semctl label { display: inline; margin: 0; width: auto; }
+.semctl select { width: auto; flex: 0 1 auto; padding: 7px 8px; font-size: 15px; border-radius: 8px; border: 1px solid #d2d2d7; background: #fff; }
+.semmonth { min-width: 120px; text-align: center; font-size: 17px; }
+.semgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 18px; background: rgba(255,255,255,.92); padding: 10px; border-radius: 12px; }
+.semwk { text-align: center; font-size: 12px; color: #6e6e73; padding-bottom: 2px; }
+.semday { position: relative; border: 1px solid #e5e5ea; background: #fff; border-radius: 8px; padding: 8px 0 14px; font-size: 15px; color: #8e8e93; }
+.semday.has { color: #1d1d1f; border-color: #00b5ef; cursor: pointer; }
+.semday.has em { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font-style: normal; font-size: 11px; background: #00b5ef; color: #fff; border-radius: 8px; padding: 0 6px; line-height: 15px; }
+.semday.today { outline: 2px solid #0a6fae; }
+.semday:disabled { cursor: default; }
+.semdate { background: rgba(255,255,255,.95); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; scroll-margin-top: 80px; }
+.semdate h3 { margin: 2px 0 6px; font-size: 16px; color: #0a6fae; }
+.semitem { border-top: 1px solid #eee; }
+.semitem:first-of-type { border-top: 0; }
+.semhead { display: flex; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 9px 0; border-radius: 0; font-size: 15px; align-items: baseline; }
+.semtime { flex: 0 0 auto; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.semtitle { flex: 1; }
+.semmore { padding: 0 0 10px 0; display: grid; gap: 8px; }
+.semmore[hidden] { display: none; }
+@media (max-width: 600px) { .semday { padding: 6px 0 13px; font-size: 14px; } .semhead { flex-direction: column; gap: 2px; } .semmonth { min-width: 0; } }

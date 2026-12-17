@@ -922,17 +922,91 @@ async function editCard() {
   await saveSettings(v); render();
 }
 
-// --- calendar tab ---
+// --- calendar tab: my Google Calendar + Atomy seminars ---
+const SEM_REGIONS = [["US","미국","USA"],["KR","한국","Korea"],["CA","캐나다","Canada"],["JP","일본","Japan"],["TW","대만","Taiwan"],["SG","싱가포르","Singapore"],["KH","캄보디아","Cambodia"],["PH","필리핀","Philippines"],["MY","말레이시아","Malaysia"],["MX","멕시코","Mexico"],["TH","태국","Thailand"],["AU","호주","Australia"],["ID","인도네시아","Indonesia"],["RU","러시아","Russia"],["CO","콜롬비아","Colombia"],["HK","홍콩","Hong Kong"],["IN","인도","India"],["NZ","뉴질랜드","New Zealand"],["TR","튀르키예","Türkiye"],["UK","영국","United Kingdom"],["KZ","카자흐스탄","Kazakhstan"],["KG","키르기스스탄","Kyrgyzstan"],["BR","브라질","Brazil"],["MN","몽골","Mongolia"],["UZ","우즈베키스탄","Uzbekistan"],["EU","유럽","Europe"]];
+Object.assign(TEXT.ko, { myCal: "내 캘린더", seminars: "애터미 세미나", region: "지역", semHelp: "애터미 공식 홈페이지의 세미나 일정이에요. 시간은 그 지역 현지 시간이에요. 세미나를 누르면 장소와 신청 버튼이 나와요.", noSem: "이 달에는 세미나가 없어요.", semErr: "세미나 일정을 불러오지 못했어요. 잠시 후 다시 해주세요.", apply: "신청하기", addMyCal: "내 캘린더에 추가", loading: "불러오는 중…", thisMonth: "이번 달" });
+Object.assign(TEXT.en, { myCal: "My calendar", seminars: "Atomy seminars", region: "Region", semHelp: "Seminar dates from Atomy's official site. Times are local to that region. Tap a seminar for the place and the sign-up button.", noSem: "No seminars this month.", semErr: "Couldn't load the seminar dates. Please try again in a moment.", apply: "Sign up", addMyCal: "Add to my calendar", loading: "Loading…", thisMonth: "This month" });
+state.calView = localStorage.getItem("dash-cal-view") || "mine";
+state.semRegion = localStorage.getItem("dash-sem-region") || "US";
+state.semMonth = null;
 function renderCalendar() {
   const main = $("#main"); main.classList.add("wide");
+  const seg = h("div", { class: "seg" }, [["mine", "myCal"], ["sem", "seminars"]].map(([v, k]) =>
+    h("button", { class: state.calView === v ? "on" : "", onclick: () => { state.calView = v; localStorage.setItem("dash-cal-view", v); render(); } }, T(k))));
+  if (state.calView === "sem") return renderSeminars(main, seg);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const narrow = innerWidth < 700;
   const src = `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(state.me || "")}&ctz=${encodeURIComponent(tz)}&mode=${narrow ? "AGENDA" : "WEEK"}&showPrint=0&showTitle=0&hl=${lang}`;
-  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("calendar")), h("span", { class: "spacer" }),
+  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("calendar")), seg, h("span", { class: "spacer" }),
       h("a", { class: "btn small", href: "https://calendar.google.com/calendar/r", target: "_blank" }, T("openGcal")),
       h("button", { class: "small primary", onclick: newEvent }, "+ " + T("newEvent"))),
     h("p", { class: "muted small" }, T("calHelp") + " " + T("calBlocked")),
     h("div", { class: "calwrap" }, h("iframe", { src, class: "calframe", title: "Google Calendar", loading: "lazy" })));
+}
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+async function renderSeminars(main, seg) {
+  if (!state.semMonth) { const n = new Date(); state.semMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+  const m = state.semMonth, first = new Date(m), next = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+  const go = (k) => { state.semMonth = k === 0 ? null : new Date(m.getFullYear(), m.getMonth() + k, 1); render(); };
+  const sel = h("select", { onchange: (e) => { state.semRegion = e.target.value; localStorage.setItem("dash-sem-region", e.target.value); render(); } },
+    SEM_REGIONS.map(([c, ko, en]) => h("option", { value: c, selected: c === state.semRegion ? "" : null }, lang === "ko" ? ko : en)));
+  sel.value = state.semRegion;
+  const title = m.toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { year: "numeric", month: "long" });
+  const body = h("div", { class: "semlist" }, h("p", { class: "muted" }, T("loading")));
+  main.append(h("div", { class: "row", style: "margin-bottom:8px" }, h("h2", {}, T("calendar")), seg),
+    h("div", { class: "row semctl" }, h("label", { class: "muted" }, T("region")), sel, h("span", { class: "spacer" }),
+      h("button", { class: "small", onclick: () => go(-1), "aria-label": "previous month" }, "‹"), h("strong", { class: "semmonth" }, title),
+      h("button", { class: "small", onclick: () => go(1), "aria-label": "next month" }, "›"), h("button", { class: "small ghost", onclick: () => go(0) }, T("thisMonth"))),
+    h("p", { class: "muted small" }, T("semHelp")), body);
+  let list;
+  try { list = await api(`seminars?region=${state.semRegion}&start=${ymd(first)}&end=${ymd(next)}`); }
+  catch { body.replaceChildren(h("p", { class: "muted" }, T("semErr"))); return; }
+  if (state.tab !== "calendar" || state.calView !== "sem" || state.semMonth !== m) return; // user moved on
+  list = list.filter((x) => x.start >= ymd(first) && x.start < ymd(next)).sort((a, b) => a.start.localeCompare(b.start));
+  // month grid with a count per day; tapping a day jumps to it in the list
+  const byDay = {}; for (const x of list) (byDay[x.start.slice(0, 10)] ||= []).push(x);
+  const grid = h("div", { class: "semgrid" });
+  const wk = lang === "ko" ? ["일","월","화","수","목","금","토"] : ["Su","Mo","Tu","We","Th","Fr","Sa"];
+  wk.forEach((w) => grid.append(h("div", { class: "semwk" }, w)));
+  for (let i = 0; i < first.getDay(); i++) grid.append(h("div"));
+  const today = ymd(new Date());
+  for (let d = new Date(first); d < next; d.setDate(d.getDate() + 1)) {
+    const key = ymd(d), n = (byDay[key] || []).length;
+    grid.append(h("button", { class: "semday" + (n ? " has" : "") + (key === today ? " today" : ""), disabled: n ? null : "",
+      onclick: () => document.getElementById("sem-" + key)?.scrollIntoView({ behavior: "smooth", block: "start" }) },
+      h("span", {}, String(d.getDate())), n ? h("em", {}, String(n)) : null));
+  }
+  const days = Object.keys(byDay).map((key) => {
+    const d = new Date(key + "T12:00:00");
+    return h("section", { class: "semdate", id: "sem-" + key },
+      h("h3", {}, d.toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { month: "long", day: "numeric", weekday: "short" })),
+      ...byDay[key].map((x) => seminarItem(x)));
+  });
+  body.replaceChildren(grid, ...(days.length ? days : [h("p", { class: "muted" }, T("noSem"))]));
+}
+function seminarItem(x) {
+  const t = (s) => s.slice(11, 16);
+  const more = h("div", { class: "semmore", hidden: "" });
+  const item = h("div", { class: "semitem" },
+    h("button", { class: "semhead", onclick: async () => {
+      if (!more.hidden) { more.hidden = true; return; }
+      more.hidden = false;
+      if (more.dataset.done) return;
+      more.replaceChildren(h("span", { class: "muted" }, T("loading")));
+      try {
+        const day = await api(`seminars/day?region=${state.semRegion}&date=${x.start.slice(0, 10)}`);
+        const d = day.find((y) => y.id === x.id) || {};
+        const gcal = new URLSearchParams({ action: "TEMPLATE", text: x.title, dates: `${x.start.replace(/[-: ]/g, "").replace(/^(\d{8})/, "$1T")}/${x.end.replace(/[-: ]/g, "").replace(/^(\d{8})/, "$1T")}`, location: d.place || "", details: "Atomy seminar " + x.id });
+        more.replaceChildren(
+          d.place ? h("div", {}, "📍 ", h("a", { href: "https://maps.google.com/?q=" + encodeURIComponent(d.place), target: "_blank" }, d.place)) : null,
+          h("div", { class: "row" },
+            h("a", { class: "btn small primary", target: "_blank", href: `https://global.atomy.com/landing.html?page=main&jisa=${encodeURIComponent(d.jisa || state.semRegion)}&ln=${encodeURIComponent(d.ln || "en")}` }, T("apply")),
+            h("a", { class: "btn small", target: "_blank", href: "https://calendar.google.com/calendar/render?" + gcal }, "+ " + T("addMyCal"))));
+        more.dataset.done = "1";
+      } catch { more.replaceChildren(h("span", { class: "muted" }, T("semErr"))); }
+    } }, h("span", { class: "semtime" }, `${t(x.start)}–${t(x.end)}`), h("span", { class: "semtitle" }, x.title)),
+    more);
+  return item;
 }
 async function newEvent() {
   const people = [...state.contacts].sort((a, b) => a.name.localeCompare(b.name, lang));

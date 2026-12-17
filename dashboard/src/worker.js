@@ -41,6 +41,7 @@ async function route(request, env, url, email) {
   if (resource === "me") return json({ email });
 
   if (resource === "news" && method === "GET") return json(await atomyNews(url.searchParams.has("fresh")));
+  if (resource === "seminars" && method === "GET") return atomySeminars(url, idRaw === "day");
 
   if (resource === "members" || resource === "contacts" || resource === "notes") {
     const table = resource;
@@ -202,6 +203,30 @@ async function atomyNews(fresh) {
   }));
   return out;
 }
+// ---- Atomy seminar schedule (the same public data global.atomy.com's seminar calendar uses), cached 3 hours ----
+async function atomySeminars(url, day) {
+  const q = url.searchParams, region = (q.get("region") || "US").toUpperCase();
+  const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  if (!/^[A-Z]{2}$/.test(region)) return json({ error: "region" }, 400);
+  const body = day ? { startDate: q.get("date"), schType: region } : { startDate: q.get("start"), endDate: q.get("end"), schType: region };
+  if (!isDate(body.startDate) || (!day && !isDate(body.endDate))) return json({ error: "date" }, 400);
+  const api = "https://global.atomy.com/api/" + (day ? "FullCalendarView.es" : "FullCalendar.es");
+  const key = new Request(api + "?" + new URLSearchParams(body));
+  const cache = caches.default;
+  let hit = await cache.match(key);
+  if (!hit) {
+    const r = await fetch(api, { method: "POST", body: new URLSearchParams(body), headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8" } });
+    if (!r.ok) return json({ error: "atomy " + r.status }, 502);
+    let data; try { data = JSON.parse(await r.text()); } catch { return json({ error: "atomy format" }, 502); }
+    const list = day
+      ? data.map((x) => ({ id: x.seminarId, name: x.name, start: x.seminarStart, end: x.seminarEnd, place: x.locationDesc || x.engLocationDesc || "", jisa: x.systemJisa, ln: x.systemLang }))
+      : data.map((x) => ({ id: x.seq, title: x.title, start: x.start, end: x.end }));
+    hit = new Response(JSON.stringify(list), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "max-age=10800" } });
+    await cache.put(key, hit.clone());
+  }
+  return new Response(hit.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+}
+
 function parseRss(xml) {
   const tag = (s, t) => { const m = s.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? decodeXml(m[1].replace(/^<!\[CDATA\[|\]\]>$/g, "")).trim() : ""; };
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => {
