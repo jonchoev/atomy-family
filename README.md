@@ -4,6 +4,8 @@ Product QR codes, multilingual product pages, and messaging tools for Mom's Atom
 
 ## What's here
 
+- `dashboard/` is Mom's private site (family tree, contacts, messaging). See `dashboard/README.md`.
+
 - `site/` is the website, published free on GitHub Pages.
   - `site/products.json` holds every product: its Atomy link and its text in each language. **This is the only file you edit to add or change a product.**
   - `site/p/?id=<product-id>` shows one product, with a language switcher and a "Buy on Atomy" button.

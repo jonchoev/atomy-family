@@ -1,0 +1,13 @@
+{
+  "name": "atomy-dashboard",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --var DEV_BYPASS_EMAIL:dev@local",
+    "db:init:local": "wrangler d1 execute atomy-dashboard --local --file=schema.sql",
+    "db:init": "wrangler d1 execute atomy-dashboard --remote --file=schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}
