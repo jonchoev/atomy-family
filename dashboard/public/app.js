@@ -381,7 +381,7 @@ function renderDiagram(main, ix, currentId) {
     const item = (m) => h("button", { class: "nl" + (m.id === state.dSel ? " on" : ""),
         onclick: () => { diagramJump(m.id, ix); render(); },
         onmouseenter: () => hoverNode(m.id, true), onmouseleave: () => hoverNode(m.id, false) },
-      h("span", { class: "nm", title: m.name }, m.name), h("span", { class: "no" }, m.member_number || ""));
+      h("span", { class: "nm", title: m.name }, m.needs_check ? h("span", { class: "nl-check", title: T("needsCheck") }, "★ ") : null, m.name), h("span", { class: "no" }, m.member_number || ""));
     // The top person, then the left and right teams in two columns side by side.
     hits.filter((m) => !team.get(m.id)).forEach((m) => listBox.append(item(m)));
     const cols = h("div", { class: "nl-cols" });
@@ -457,12 +457,12 @@ function renderDiagram(main, ix, currentId) {
       continue;
     }
     const m = n.m, t = team.get(m.id) || "top";
-    const cls = ["dnode", t, m.id === currentId && "current", m.id === state.dSel && "sel"].filter(Boolean).join(" ");
+    const cls = ["dnode", t, m.needs_check && "check", m.id === currentId && "current", m.id === state.dSel && "sel"].filter(Boolean).join(" ");
     const g = s("g", { transform: `translate(${n.x - DG.W / 2},${n.y})`, class: cls, id: "d" + m.id, tabindex: 0 },
       s("rect", { width: DG.W, height: DG.H, rx: 7 }),
-      s("text", { x: 8, y: 22, class: "dn" }, clip(m.name, m.id === currentId || m.needs_check ? 10 : 12)),
+      s("text", { x: 8, y: 22, class: "dn" }, clip(m.name, m.id === currentId && m.needs_check ? 8 : m.id === currentId || m.needs_check ? 9 : 12)),
       m.id === currentId && s("text", { x: DG.W - 7, y: 22, "text-anchor": "end", class: "dstar" }, "★"),
-      m.needs_check ? s("g", {}, s("circle", { cx: DG.W - (m.id === currentId ? 24 : 11), cy: 17, r: 7, class: "dwarn" }), s("text", { x: DG.W - (m.id === currentId ? 24 : 11), y: 21, "text-anchor": "middle", class: "dwarn-t" }, "?")) : null);
+      m.needs_check ? s("text", { x: DG.W - (m.id === currentId ? 21 : 7), y: 22, "text-anchor": "end", class: "dcheck" }, "★") : null);
     g.addEventListener("mouseenter", () => showCard(m, g, ix, currentId));
     g.addEventListener("mouseleave", hideCardSoon);
     g.addEventListener("click", () => {
@@ -552,7 +552,7 @@ function renderDiagram(main, ix, currentId) {
     h("span", {}, h("span", { class: "dot left" }), T("leftTeam")),
     h("span", {}, h("span", { class: "dot right" }), T("rightTeam")),
     h("span", {}, h("span", { class: "lg-star" }, "★"), T("current")),
-    h("span", {}, h("span", { class: "lg-warn" }, "?"), T("checkShort")),
+    h("span", {}, h("span", { class: "lg-check" }, "★"), T("checkShort")),
     h("span", {}, h("span", { class: "lg-ghost" }), T("openSpot")),
     h("span", {}, h("span", { class: "lg-more" }, "▼"), T("moreBelow")));
 
