@@ -1,6 +1,8 @@
 // Scroll effect for the News tab (loaded after app.js).
 // app.js still has an older scroll handler that only fades the news; this one runs after it and takes over.
 (() => {
+// Always open at the top (with the news), instead of the browser jumping back to where you last were.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 // As the map scrolls into view: fade the news, zoom the background map in and bring the world map forward.
 // Scrolling back up reverses it.
 let mapFxQueued = false;
@@ -11,7 +13,12 @@ function mapFx() {
   mapFxQueued = false;
   const z = document.getElementById("mapzone"), bg = document.getElementById("bgfx"), main = document.getElementById("main");
   if (z.hidden) { bg.style.transform = bg.style.filter = main.style.opacity = main.style.transform = ""; return; }
-  const p = clamp01(1 - z.getBoundingClientRect().top / innerHeight);
+  // Progress is tied to how far you have scrolled, so the top of the page always shows the news,
+  // even on a tall screen where the map is already peeking in at the bottom.
+  const zoneTop = z.getBoundingClientRect().top + scrollY;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  const end = Math.min(zoneTop, maxScroll), start = Math.max(0, Math.min(end - innerHeight, end * 0.5));
+  const p = end <= 0 ? 0 : clamp01((scrollY - start) / Math.max(1, end - start));
   // 1) the news slides up and away
   const out = easeInOut(clamp01(p / 0.6));
   main.style.opacity = String(1 - out);
