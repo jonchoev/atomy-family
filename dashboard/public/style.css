@@ -92,3 +92,10 @@ label.inline select { width: auto; padding: 5px 8px; }
 .dinfo { margin-top: 4px; }
 .seg button { font-size: 15px; }
 .dmain, .dside { min-width: 0; }
+.dnode.hover rect { stroke: #e0007a; stroke-width: 6; }
+.dnode.hover { filter: drop-shadow(0 0 10px rgba(224,0,122,.65)); }
+.dcanvas.all { max-height: 80vh; }
+.nl-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; padding: 8px 8px 6px; background: #fff; border-bottom: 1px solid var(--line); }
+.nl-head.left { color: var(--lt); } .nl-head.right { color: var(--rt); }
+.dring { fill: rgba(224,0,122,.08); stroke: #e0007a; pointer-events: none; }
+.dcanvas { cursor: grab; } .dcanvas.dragging { cursor: grabbing; user-select: none; }

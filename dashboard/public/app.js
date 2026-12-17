@@ -14,7 +14,7 @@ const TEXT = {
     compose: "메시지 쓰기", to: "받는 사람", writeHere: "여기에 메시지를 쓰세요", start: "보내기 시작", history: "지난 메시지",
     sendKakao: "복사 후 카톡 열기", sendText: "문자 보내기", sendEmailAll: "이메일 한 번에 보내기 (숨은참조)", markDone: "보냄 표시",
     progress: "보냄", copied: "메시지를 복사했어요. 카톡에서 붙여넣기 하세요.", back: "뒤로", noPhone: "전화번호 없음", noEmail: "이메일 없음",
-    topPerson: "맨 위", leftEndShort: "왼쪽 끝", rightEndShort: "오른쪽 끝", openSpot: "빈 자리", goUp: "위로", levels: "단계", fit: "맞춤", viewFromHere: "여기서부터 보기", more: "자세히 / 수정", leftTeam: "왼쪽 팀", rightTeam: "오른쪽 팀", checkShort: "확인 필요", moreBelow: "아래 더 있음 (누르면 이동)", viewDiagram: "그림", viewList: "목록", signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
+    topPerson: "맨 위", leftEndShort: "왼쪽 끝", rightEndShort: "오른쪽 끝", openSpot: "빈 자리", goUp: "위로", levels: "단계", fit: "맞춤", viewFromHere: "여기서부터 보기", more: "자세히 / 수정", leftTeam: "왼쪽 팀", rightTeam: "오른쪽 팀", checkShort: "확인 필요", moreBelow: "아래 더 있음 (누르면 이동)", viewDiagram: "그림", wholeTree: "전체", viewList: "목록", signedInAs: "로그인:", branch: "갈래", copy: "복사", showInTree: "가계도에서 보기", leftEnd: "왼쪽 가장 긴 줄의 맨 끝", rightEnd: "오른쪽 가장 긴 줄의 맨 끝", searchTree: "이름이나 회원번호로 찾기", people: "명", needsCheck: "PDF에서 위치가 겹쳐 보여 확인이 필요해요", under: "위:", below: "아래", grade: "등급", advanced: "새 사람이 가입 번호가 됐어요", error: "문제가 생겼어요. 잠시 후 다시 시도해주세요.", signedOut: "로그인이 필요해요. 아래 버튼을 누르고 이메일로 받은 코드를 입력해주세요.", signIn: "로그인", kakaoTip: "카톡: 버튼을 누르면 메시지가 복사돼요. 카톡에서 그 사람을 찾아 붙여넣기 → 전송.",
   },
   en: {
     tree: "Family tree", contacts: "Contacts", send: "Send message", other: "한국어",
@@ -28,7 +28,7 @@ const TEXT = {
     compose: "Write a message", to: "To", writeHere: "Write your message here", start: "Start sending", history: "Past messages",
     sendKakao: "Copy & open KakaoTalk", sendText: "Send text", sendEmailAll: "Email everyone at once (BCC)", markDone: "Mark sent",
     progress: "sent", copied: "Message copied. Paste it in KakaoTalk.", back: "Back", noPhone: "No phone", noEmail: "No email",
-    topPerson: "Top", leftEndShort: "Left end", rightEndShort: "Right end", openSpot: "Open spot", goUp: "Up", levels: "Levels", fit: "Fit", viewFromHere: "View from here", more: "Details / edit", leftTeam: "Left team", rightTeam: "Right team", checkShort: "Needs a check", moreBelow: "More below (tap to go)", viewDiagram: "Diagram", viewList: "List", signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", signedOut: "Please sign in. Tap the button, then enter the code we email you.", signIn: "Sign in", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
+    topPerson: "Top", leftEndShort: "Left end", rightEndShort: "Right end", openSpot: "Open spot", goUp: "Up", levels: "Levels", fit: "Fit", viewFromHere: "View from here", more: "Details / edit", leftTeam: "Left team", rightTeam: "Right team", checkShort: "Needs a check", moreBelow: "More below (tap to go)", viewDiagram: "Diagram", wholeTree: "All", viewList: "List", signedInAs: "Signed in:", branch: "branch", copy: "Copy", showInTree: "Show in tree", leftEnd: "Bottom of the longest left line", rightEnd: "Bottom of the longest right line", searchTree: "Find by name or member number", people: " people", needsCheck: "Position overlapped in the PDF; please double-check", under: "Under", below: "Below:", grade: "Grade", advanced: "The new person is now the sign-up number", error: "Something went wrong. Please try again.", signedOut: "Please sign in. Tap the button, then enter the code we email you.", signIn: "Sign in", kakaoTip: "KakaoTalk: the button copies the message. Find the person in KakaoTalk, paste, send.",
   },
 };
 let lang = localStorage.getItem("dash-lang") || "ko";
@@ -270,14 +270,35 @@ function clip(str, n) { str = String(str || ""); return str.length > n ? str.sli
 function diagramJump(id, ix) {
   // Start the view a couple of levels above the person so you can see who they are under.
   const anc = ix.ancestors(id);
-  state.dRoot = anc[Math.min(1, anc.length - 1)] ?? id;
+  // With the whole tree showing, keep the whole tree and just move to the person.
+  if (state.dLevels !== "all") state.dRoot = anc[Math.min(1, anc.length - 1)] ?? id;
   state.dSel = id; state.dScrollTo = id; state.treeQuery = "";
 }
 
 function renderDiagram(main, ix, currentId) {
   const team = teamOf(ix);
+  let canvas = null, posNow = null;
+  // Hovering a name in the list lights the person up on the tree and brings them into view.
+  function hoverNode(id, on) {
+    const el = document.getElementById("d" + id); if (!el) return;
+    el.classList.toggle("hover", on);
+    const ring = document.getElementById("dring");
+    if (ring) ring.style.display = "none";
+    if (!on || !canvas || !posNow) return;
+    const n = posNow.get(id); if (!n) return;
+    const zoomNow = state.dZoom || 1;
+    // A big ring that stays easy to spot even when the whole tree is zoomed out.
+    if (ring) { const r = Math.max(DG.W * 0.75, 34 / zoomNow); ring.setAttribute("cx", n.x); ring.setAttribute("cy", n.y + DG.H / 2); ring.setAttribute("r", r); ring.style.strokeWidth = Math.max(4, 4 / zoomNow); ring.style.display = ""; }
+    const cr = canvas.getBoundingClientRect();
+    if (cr.top < 60 || cr.bottom > innerHeight) scrollTo({ top: scrollY + cr.top - 70, behavior: "smooth" });
+    const x = (n.x + 12) * zoomNow, y = (n.y + 12) * zoomNow;
+    const pad = 60, vx = canvas.scrollLeft, vy = canvas.scrollTop, vw = canvas.clientWidth, vh = canvas.clientHeight;
+    if (x < vx + pad || x > vx + vw - pad || y < vy + pad || y > vy + vh - pad)
+      canvas.scrollTo({ left: x - vw / 2, top: y - vh / 3, behavior: "smooth" });
+  }
   if (!state.dRoot || !ix.byId.has(state.dRoot)) state.dRoot = ix.roots[0].id;
-  const levels = Number(state.dLevels || 4);
+  const all = state.dLevels === "all";
+  const levels = all ? Infinity : Number(state.dLevels || 4);
   const root = ix.byId.get(state.dRoot);
   const sel = ix.byId.get(state.dSel);
 
@@ -298,12 +319,18 @@ function renderDiagram(main, ix, currentId) {
     const q = (state.treeQuery || "").trim().toLowerCase();
     listBox.classList.toggle("has-q", !!q);
     const hits = q ? sorted.filter((m) => (m.name + " " + (m.member_number || "")).toLowerCase().includes(q)) : sorted;
-    listBox.append(h("div", { class: "muted count" }, `${hits.length}${T("people")}`));
-    for (const m of hits.slice(0, 700)) {
-      const t = team.get(m.id);
-      listBox.append(h("button", { class: "nl" + (m.id === state.dSel ? " on" : ""), onclick: () => { diagramJump(m.id, ix); render(); } },
-        h("span", { class: "dot " + (t || "top") }), h("span", { class: "nm" }, m.name), h("span", { class: "muted" }, m.member_number || "")));
+    const item = (m) => h("button", { class: "nl" + (m.id === state.dSel ? " on" : ""),
+        onclick: () => { diagramJump(m.id, ix); render(); },
+        onmouseenter: () => hoverNode(m.id, true), onmouseleave: () => hoverNode(m.id, false) },
+      h("span", { class: "dot " + (team.get(m.id) || "top") }), h("span", { class: "nm" }, m.name), h("span", { class: "muted" }, m.member_number || ""));
+    const groups = [["top", null], ["left", T("leftTeam")], ["right", T("rightTeam")]];
+    for (const [key, label] of groups) {
+      const ms = hits.filter((m) => (team.get(m.id) || "top") === key);
+      if (!ms.length) continue;
+      if (label) listBox.append(h("div", { class: "nl-head " + key }, h("span", { class: "dot " + key }), label, h("span", { class: "muted" }, ` ${ms.length}${T("people")}`)));
+      ms.forEach((m) => listBox.append(item(m)));
     }
+    if (!hits.length) listBox.append(h("div", { class: "muted count" }, `0${T("people")}`));
   }
   drawList();
 
@@ -317,28 +344,38 @@ function renderDiagram(main, ix, currentId) {
     crumbs.append(h("b", {}, clip(root.name, 18)));
   }
 
-  // ---- layout: each person sits centred over the people below them; left team on the left.
-  const nodes = [], edges = []; let cursor = 0;
-  function place(m, depth) {
+  // ---- layout: each person sits centred over the people below them, left side on the left.
+  // Branches are packed as close as they can go without overlapping (so the whole tree stays compact).
+  const nodes = [], edges = [], pos = new Map(); const ROW = DG.H + DG.GY;
+  function lay(m, depth) {
+    // An empty side: a full "open spot" box normally; in the whole-tree view just a nudge to show the side.
+    if (!m) { const gw = all ? 0 : DG.GHOST_W / 2; return { ghost: true, cont: [[-gw, gw]], kids: [] }; }
     const ks = depth < levels - 1 ? ix.kids(m.id) : [];
     let slots = ks;
     if (ks.length === 1) slots = ks[0].leg === "right" ? [null, ks[0]] : [ks[0], null];
-    const node = { m, depth, x: 0, y: depth * (DG.H + DG.GY), more: depth === levels - 1 ? ix.size(m.id) - 1 : 0 };
-    if (!slots.length) { node.x = cursor + DG.W / 2; cursor += DG.W + DG.GX; }
-    else {
-      const xs = slots.map((k) => {
-        if (k) return place(k, depth + 1).x;
-        const g = { ghost: true, depth: depth + 1, x: cursor + DG.GHOST_W / 2, y: (depth + 1) * (DG.H + DG.GY) };
-        cursor += DG.GHOST_W + DG.GX; nodes.push(g); return g.x;
-      });
-      node.x = (xs[0] + xs[xs.length - 1]) / 2;
-      slots.forEach((k, i) => edges.push({ x1: node.x, y1: node.y + DG.H, x2: xs[i], y2: (depth + 1) * (DG.H + DG.GY), ghost: !k, leg: k ? k.leg : (i ? "right" : "left") }));
-    }
-    nodes.push(node); return node;
+    const kids = slots.map((k) => lay(k, depth + 1));
+    const offs = []; const merged = [];
+    kids.forEach((c, i) => {
+      let off = 0;
+      if (i) for (let d = 0; d < Math.min(merged.length, c.cont.length); d++) off = Math.max(off, merged[d][1] - c.cont[d][0] + DG.GX);
+      offs.push(off);
+      c.cont.forEach(([l, r], d) => { if (merged[d]) { merged[d][0] = Math.min(merged[d][0], l + off); merged[d][1] = Math.max(merged[d][1], r + off); } else merged[d] = [l + off, r + off]; });
+    });
+    const mid = kids.length ? (offs[0] + offs[offs.length - 1]) / 2 : 0;
+    return { m, depth, kids, offs: offs.map((o) => o - mid), more: depth === levels - 1 ? ix.size(m.id) - 1 : 0,
+      cont: [[-DG.W / 2, DG.W / 2], ...merged.map(([l, r]) => [l - mid, r - mid])] };
   }
-  place(root, 0);
-  const width = Math.max(cursor - DG.GX, DG.W) + 24, height = (1 + Math.max(...nodes.map((n) => n.depth))) * (DG.H + DG.GY) + 30;
+  function assign(t, x, depth) {
+    if (t.ghost) { if (!all) nodes.push({ ghost: true, depth, x, y: depth * ROW }); return; }
+    const node = { m: t.m, depth, x, y: depth * ROW, more: t.more }; nodes.push(node); pos.set(t.m.id, node);
+    t.kids.forEach((c, i) => { const cx = x + t.offs[i]; if (!(all && c.ghost)) edges.push({ x1: x, y1: node.y + DG.H, x2: cx, y2: (depth + 1) * ROW, ghost: !!c.ghost }); assign(c, cx, depth + 1); });
+  }
+  const tree = lay(root, 0);
+  const minX = Math.min(...tree.cont.map((c) => c[0])), maxX = Math.max(...tree.cont.map((c) => c[1]));
+  assign(tree, -minX, 0);
+  const width = maxX - minX + 24, height = (1 + Math.max(...nodes.map((n) => n.depth))) * ROW + 30;
 
+  if (state.dFit) { state.dFit = false; const avail = innerWidth >= 900 ? Math.min(1280, innerWidth) - 340 : innerWidth - 50; state.dZoom = Math.max(0.08, Math.min(1, avail / width)); }
   const zoom = state.dZoom || 1;
   const svg = s("svg", { viewBox: `-12 -12 ${width} ${height}`, width: width * zoom, height: height * zoom, class: "dsvg", role: "img" });
   for (const e of edges) {
@@ -360,7 +397,12 @@ function renderDiagram(main, ix, currentId) {
       s("text", { x: 10, y: 45, class: "dno" }, "#" + (m.member_number || "—")),
       m.id === currentId && s("text", { x: DG.W - 10, y: 45, "text-anchor": "end", class: "dstar" }, "★"),
       m.needs_check ? s("g", {}, s("circle", { cx: DG.W - 14, cy: 16, r: 9, class: "dwarn" }), s("text", { x: DG.W - 14, y: 20.5, "text-anchor": "middle", class: "dwarn-t" }, "?")) : null);
-    g.addEventListener("click", () => { state.dSel = m.id; render(); });
+    g.addEventListener("click", () => {
+      if (dragged) return;
+      // On a zoomed-out tree, the first tap zooms in on that spot.
+      if ((state.dZoom || 1) < 0.5) { state.dSel = m.id; state.dZoom = 0.9; state.dScrollTo = m.id; render(); return; }
+      state.dSel = m.id; render();
+    });
     svg.append(g);
     if (n.more > 0) {
       const pg = s("g", { transform: `translate(${n.x - 40},${n.y + DG.H + 8})`, class: "dmore", tabindex: 0 },
@@ -369,20 +411,46 @@ function renderDiagram(main, ix, currentId) {
       svg.append(pg);
     }
   }
-  const canvas = h("div", { class: "dcanvas" }); canvas.append(svg);
+  svg.append(s("circle", { id: "dring", class: "dring", r: 1, style: "display:none" }));
+  canvas = h("div", { class: "dcanvas" + (all ? " all" : "") }); canvas.append(svg); posNow = pos;
+  // Zoom without redrawing, keeping the point under the cursor (or the middle) where it is.
+  function liveZoom(z, cx, cy) {
+    const old = state.dZoom || 1; z = Math.max(0.08, Math.min(1.6, z)); if (z === old) return;
+    const r = canvas.getBoundingClientRect();
+    if (cx == null) { cx = r.left + canvas.clientWidth / 2; cy = r.top + canvas.clientHeight / 2; }
+    const px = (canvas.scrollLeft + cx - r.left) / old, py = (canvas.scrollTop + cy - r.top) / old;
+    state.dZoom = z; svg.setAttribute("width", width * z); svg.setAttribute("height", height * z);
+    canvas.scrollLeft = px * z - (cx - r.left); canvas.scrollTop = py * z - (cy - r.top);
+  }
+  // Pinch on a trackpad (or Ctrl + scroll) zooms; dragging with the mouse moves the tree around.
+  canvas.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(); liveZoom((state.dZoom || 1) * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
+  let drag = null, dragged = false;
+  canvas.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, y: e.clientY, l: canvas.scrollLeft, t: canvas.scrollTop }; dragged = false; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.abs(dx) + Math.abs(dy) > 4) { dragged = true; canvas.classList.add("dragging"); canvas.setPointerCapture(e.pointerId); }
+    if (dragged) { canvas.scrollLeft = drag.l - dx; canvas.scrollTop = drag.t - dy; }
+  });
+  const endDrag = () => { drag = null; canvas.classList.remove("dragging"); setTimeout(() => (dragged = false), 0); };
+  canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
 
   // ---- controls
-  const setZoom = (z) => { state.dZoom = Math.max(0.35, Math.min(1.6, z)); state.dScrollTo = state.dSel || state.dRoot; render(); };
+  const setZoom = (z) => liveZoom(z);
   const controls = h("div", { class: "row dcontrols" },
     anc.length > 0 && h("button", { class: "small", onclick: () => { state.dRoot = anc[anc.length - 1]; render(); } }, "↑ " + T("goUp")),
     h("span", { class: "spacer" }),
     h("label", { class: "inline" }, T("levels"),
-      h("select", { onchange: (e) => { state.dLevels = e.target.value; render(); } },
-        [3, 4, 5, 6, 8].map((n) => h("option", { value: n, selected: n === levels }, n)))),
+      h("select", { onchange: (e) => {
+          state.dLevels = e.target.value;
+          if (e.target.value === "all") { state.dRoot = ix.roots[0].id; state.dFit = true; state.dScrollTo = state.dSel || null; }
+          else state.dZoom = 1;
+          render(); } },
+        [3, 4, 5, 6, 8].map((n) => h("option", { value: n, selected: n === levels }, n)),
+        h("option", { value: "all", selected: all }, T("wholeTree")))),
     h("div", { class: "seg" },
-      h("button", { onclick: () => setZoom(zoom - 0.15), "aria-label": "zoom out" }, "−"),
-      h("button", { onclick: () => { state.dZoom = null; setZoom(Math.min(1, (canvas.clientWidth - 8) / width)); } }, T("fit")),
-      h("button", { onclick: () => setZoom(zoom + 0.15), "aria-label": "zoom in" }, "+")));
+      h("button", { onclick: () => setZoom((state.dZoom || 1) / 1.3), "aria-label": "zoom out" }, "−"),
+      h("button", { onclick: () => { setZoom(Math.min(1, (canvas.clientWidth - 20) / width)); canvas.scrollTo({ left: 0, top: 0 }); } }, T("fit")),
+      h("button", { onclick: () => setZoom((state.dZoom || 1) * 1.3), "aria-label": "zoom in" }, "+")));
 
   // ---- details of the selected person
   let info = null;
@@ -417,8 +485,8 @@ function renderDiagram(main, ix, currentId) {
   // Bring the chosen person into view.
   const target = state.dScrollTo; state.dScrollTo = null;
   requestAnimationFrame(() => {
-    const n = nodes.find((x) => !x.ghost && x.m.id === (target || state.dRoot));
-    if (n) canvas.scrollLeft = Math.max(0, (n.x + 12) * zoom - canvas.clientWidth / 2);
+    const n = pos.get(target || state.dRoot);
+    if (n) { canvas.scrollLeft = Math.max(0, (n.x + 12) * zoom - canvas.clientWidth / 2); canvas.scrollTop = Math.max(0, (n.y + 12) * zoom - canvas.clientHeight / 3); }
     if (target && innerWidth < 900) canvas.scrollIntoView({ block: "nearest" });
   });
 }
