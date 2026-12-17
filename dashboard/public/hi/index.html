@@ -38,11 +38,11 @@
 "use strict";
 const TXT = {
   ko: { other: "English", save: "📇 내 휴대폰 연락처에 저장", call: "전화", text: "문자", email: "이메일", kakao: "카카오톡 ID", copy: "복사", copied: "복사했어요. 카카오톡 → 친구 추가 → ID로 추가에 붙여넣으세요.",
-    formTitle: "연락처를 남겨주세요", formSub: "적어주시면 연락드릴게요.", first: "이름", last: "성", phone: "전화번호", mail: "이메일", kakaoId: "카카오톡 ID", atomy: "애터미 회원번호", optional: "(있으면)",
+    formTitle: "연락처를 남겨주세요", formSub: "적어주시면 연락드릴게요.", first: "이름", last: "성", phone: "전화번호", mail: "이메일", kakaoId: "카카오톡 ID", atomy: "애터미 회원번호", optional: "(있으면)", opt2: "(선택)",
     interest: "관심 있는 것", products: "제품", business: "사업", both: "둘 다", language: "편한 언어", note: "메모", send: "보내기", needName: "이름을 적어주세요.", needContact: "전화번호, 이메일, 카카오톡 ID 중 하나는 적어주세요.", fail: "보내지 못했어요. 잠시 후 다시 시도해주세요.",
     thanks: "감사합니다!", thanksSub: "연락처를 받았어요. 곧 연락드릴게요." },
   en: { other: "한국어", save: "📇 Save to my phone contacts", call: "Call", text: "Text", email: "Email", kakao: "KakaoTalk ID", copy: "Copy", copied: "Copied. In KakaoTalk: Add friend → by ID, then paste.",
-    formTitle: "Leave your contact info", formSub: "Fill this in and I'll get in touch.", first: "First name", last: "Last name", phone: "Phone", mail: "Email", kakaoId: "KakaoTalk ID", atomy: "Atomy member number", optional: "(if you have one)",
+    formTitle: "Leave your contact info", formSub: "Fill this in and I'll get in touch.", first: "First name", last: "Last name", phone: "Phone", mail: "Email", kakaoId: "KakaoTalk ID", atomy: "Atomy member number", optional: "(if you have one)", opt2: "(optional)",
     interest: "Interested in", products: "Products", business: "Business", both: "Both", language: "Preferred language", note: "Note", send: "Send", needName: "Please enter your name.", needContact: "Please enter a phone number, email or KakaoTalk ID.", fail: "Couldn't send. Please try again in a moment.",
     thanks: "Thank you!", thanksSub: "Got your details. I'll be in touch soon." },
 };
@@ -68,7 +68,7 @@ function render() {
         <div><label for="last">${T("last")}</label><input id="last" name="last" autocomplete="family-name"></div></div>
       <label for="phone">${T("phone")}</label><input id="phone" name="phone" type="tel" autocomplete="tel">
       <label for="email">${T("mail")}</label><input id="email" name="email" type="email" autocomplete="email">
-      <label for="kakao">${T("kakaoId")}</label><input id="kakao" name="kakao" autocapitalize="off">
+      <label for="kakao">${T("kakaoId")} <span class="opt">${T("opt2")}</span></label><input id="kakao" name="kakao" autocapitalize="off">
       <label for="atomy">${T("atomy")} <span class="opt">${T("optional")}</span></label><input id="atomy" name="atomy" inputmode="numeric">
       <label>${T("interest")}</label><div class="radios">${["products", "business", "both"].map((v) => `<label><input type="radio" name="interest" value="${v}">${T(v)}</label>`).join("")}</div>
       <label for="lang">${T("language")}</label><select id="lang" name="lang">${[["ko", "한국어"], ["en", "English"], ["zh", "中文"], ["es", "Español"], ["ja", "日本語"]].map(([v, l]) => `<option value="${v}"${v === lang ? " selected" : ""}>${l}</option>`).join("")}</select>
