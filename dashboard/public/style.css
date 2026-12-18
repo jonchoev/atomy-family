@@ -312,3 +312,5 @@ body:has(#treebig) { overflow: hidden; }
 .gcform { display: flex; flex-direction: column; gap: 10px; }
 .gcform label.inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 @media (max-width: 600px) { .gcday { min-height: 54px; } .gcchip { font-size: 9px; padding: 0 2px; } }
+/* the popup replaces the details card under the tree */
+.dwrap .dinfo { display: none; }

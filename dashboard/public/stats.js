@@ -105,7 +105,7 @@ function peekShow(x, el) {
     p.style.left = Math.max(10, left) + "px"; p.style.top = Math.max(10, top) + "px";
   }, 150);
 }
-function personPopup(x, A) {
+function personPopup(x, A, treeActions) {
   peekHide();
   const m = x.m, c = contactOf(m), parent = A.ms.find((p) => p.id === m.parent_id);
   const side = A.legs.left && A.legs.left.ids.has(m.id) ? T("st_left") : A.legs.right && A.legs.right.ids.has(m.id) ? T("st_right") : "–";
@@ -131,13 +131,14 @@ function personPopup(x, A) {
     h("div", { class: "muted" }, ["Atomy #" + (m.member_number || "—"), m.grade, m.position].filter(Boolean).join(" · ")),
     h("div", { class: "stdlg-contact" }, contactLines(m).length ? contactLines(m).join(" · ") : h("span", { class: "muted" }, T("st_noContact"))),
     h("table", { class: "stdlg-t" }, h("tbody", {}, rows.filter(Boolean).map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v))))),
-    h("div", { class: "row", style: "margin-top:12px;flex-wrap:wrap" },
+    treeActions ? treeActions(dlg) : h("div", { class: "row", style: "margin-top:12px;flex-wrap:wrap" },
       h("button", { class: "small", onclick: () => { navigator.clipboard?.writeText(m.member_number || ""); toast("✓ " + (m.member_number || "")); } }, T("copy")),
       c && c.phone ? h("a", { class: "btn small", href: smsLink(c.phone, "") }, T("sendText")) : null,
       c && c.email ? h("a", { class: "btn small", href: "mailto:" + c.email }, T("email")) : null,
       h("span", { class: "spacer" }),
       h("button", { class: "small primary", onclick: () => { dlg.close(); localStorage.setItem("dash-tab", "tree"); showInTree(m.id); } }, T("st_showTree")))));
   document.body.append(dlg); dlg.showModal();
+  return dlg;
 }
 function hookPerson(el, x, A) {
   el.classList.add("stp");
@@ -257,4 +258,5 @@ function renderStats() {
 // app.js picks the page with renderTree for any tab it doesn't know, so send the new tab here.
 const renderTreeOrig = renderTree;
 renderTree = function (...args) { return state.tab === "stats" ? renderStats() : renderTreeOrig.apply(this, args); };
+window.statsAPI = { analyze, personPopup }; // used by treefx.js for the tree popup
 })();
