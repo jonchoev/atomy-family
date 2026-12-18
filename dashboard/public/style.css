@@ -255,7 +255,14 @@ main { transform-origin: 50% 0; will-change: transform, opacity; }
 .stcolbar i, .stkey i { display: block; }
 .stcolbar .l, .stkey .l { background: #0091d5; } .stcolbar .r, .stkey .r { background: #f4511e; }
 .stcolbar i:first-child { border-radius: 4px 4px 0 0; }
-.stcolm { font-size: 12px; color: #666; margin-top: 4px; }
+.stcolm { font-size: 12px; color: #666; margin-top: 4px; white-space: nowrap; }
+.stcoly { font-size: 10px; color: #999; height: 13px; }
+.sthead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sttoggle { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; font-weight: 700; }
+.stpager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+.stpager:empty { display: none; }
+.stpager button { min-width: 44px; font-size: 18px; }
+.stpager button:disabled { opacity: .35; }
 .stkey { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
 .stkey i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .sttablewrap { overflow-x: auto; margin-top: 10px; }
@@ -266,4 +273,4 @@ main { transform-origin: 50% 0; will-change: transform, opacity; }
 .sttable td.pv, .sttable td.team, .sttable td.teamActive, .sttable td.teamPv { text-align: right; font-variant-numeric: tabular-nums; }
 .sttable td.name { font-weight: 600; }
 .card input[type=search] { width: 100%; box-sizing: border-box; }
-@media (max-width: 600px) { .stcards { grid-template-columns: repeat(2, 1fr); } .stnum { font-size: 24px; } .sttrend { gap: 3px; } }
+@media (max-width: 600px) { .stcards { grid-template-columns: repeat(2, 1fr); } .stnum { font-size: 24px; } .sttrend { gap: 3px; } .stcolm { font-size: 10px; } }

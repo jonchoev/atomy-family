@@ -8,7 +8,7 @@ Object.assign(TEXT.ko, {
   st_trend: "월별 가입 (최근 12개월)", st_attention: "살펴볼 회원", st_idleList: "오래 구매하지 않은 회원", st_newList: "최근 가입한 회원 (환영 인사 하기 좋아요)", st_unverified: "인증 안 된 회원",
   st_growing: "최근 90일 새 회원이 바로 아래에 들어온 회원", st_table: "회원별 숫자", st_search: "이름 또는 회원번호 검색",
   st_name: "이름", st_grade: "등급", st_position: "직급", st_joined: "가입일", st_last: "마지막 구매", st_pv: "누적 PV", st_team: "팀 인원", st_teamActive: "팀 활동", st_teamPvCol: "팀 누적 PV",
-  st_never: "구매 기록 없음", st_daysAgo: "일 전", st_more: "더 보기", st_none: "없어요", st_people: "명",
+  st_never: "구매 기록 없음", st_daysAgo: "일 전", st_more: "펼치기", st_less: "접기", st_prev: "이전", st_next: "다음", st_none: "없어요", st_people: "명",
   st_help: "숫자는 애터미에서 받은 가계도 PDF에서 가져왔어요. 팀 = 그 회원 아래에 있는 모든 사람이에요. 활동 = 기준일 전 90일 안에 구매한 사람이에요.",
   st_noData: "아직 분석할 숫자가 없어요. 가계도 PDF를 올리면 여기에 나와요.",
 });
@@ -18,7 +18,7 @@ Object.assign(TEXT.en, {
   st_trend: "Sign-ups per month (last 12 months)", st_attention: "Members to look at", st_idleList: "Haven't bought in a while", st_newList: "Joined recently (good time to say welcome)", st_unverified: "Not verified",
   st_growing: "New members placed directly under them in the last 90 days", st_table: "Numbers for each member", st_search: "Search name or member number",
   st_name: "Name", st_grade: "Grade", st_position: "Position", st_joined: "Joined", st_last: "Last purchase", st_pv: "Lifetime PV", st_team: "Team", st_teamActive: "Team active", st_teamPvCol: "Team PV",
-  st_never: "No purchases", st_daysAgo: " days ago", st_more: "Show more", st_none: "None", st_people: "",
+  st_never: "No purchases", st_daysAgo: " days ago", st_more: "Expand", st_less: "Collapse", st_prev: "Previous page", st_next: "Next page", st_none: "None", st_people: "",
   st_help: "Numbers come from the tree PDF exported from Atomy. Team = everyone below that member. Active = bought within 90 days before the PDF date.",
   st_noData: "No numbers to analyze yet. They show up here after a tree PDF is uploaded.",
 });
@@ -64,6 +64,23 @@ function analyze() {
   return { ms, info, root, legs, asOfStr, hasData: ms.some((m) => m.last_purchase || m.total_pv != null) };
 }
 
+// Lists show a short preview; "+" opens them 10 at a time with page buttons, "−" closes them again.
+const PAGE = 10;
+function toggle(onChange) {
+  let open = false;
+  const b = h("button", { class: "sttoggle", type: "button" }, "+");
+  const set = () => { b.textContent = open ? "−" : "+"; b.title = b.ariaLabel = open ? T("st_less") : T("st_more"); };
+  b.onclick = () => { open = !open; set(); onChange(open); };
+  set();
+  return b;
+}
+function pager(box, total, page, go) {
+  const pages = Math.ceil(total / PAGE);
+  if (pages <= 1) { box.replaceChildren(); return; }
+  const btn = (txt, n, label) => { const b = h("button", { class: "small", type: "button" }, txt); b.ariaLabel = label; b.disabled = n < 0 || n >= pages; b.onclick = () => go(n); return b; };
+  box.replaceChildren(btn("‹", page - 1, T("st_prev")), h("span", {}, `${page + 1} / ${pages}`), btn("›", page + 1, T("st_next")));
+}
+
 function renderStats() {
   const main = $("#main"); main.classList.add("wide");
   const A = analyze();
@@ -106,7 +123,8 @@ function renderStats() {
       return h("div", { class: "stcol", title: `${k}: ${tot} (${T("st_left")} ${c.l} / ${T("st_right")} ${c.r})` },
         h("div", { class: "stcolnum" }, tot ? String(tot) : ""),
         h("div", { class: "stcolbar" }, h("i", { class: "r", style: `height:${(c.r / max) * 100}%` }), h("i", { class: "l", style: `height:${(c.l / max) * 100}%` })),
-        h("div", { class: "stcolm" }, String(Number(k.slice(5))) + (lang === "ko" ? "월" : "")));
+        h("div", { class: "stcolm" }, new Date(Number(k.slice(0, 4)), Number(k.slice(5)) - 1, 1).toLocaleDateString(lang === "ko" ? "ko-KR" : "en-US", { month: "short" })),
+        h("div", { class: "stcoly" }, k === months[0] || k.endsWith("-01") ? k.slice(0, 4) : ""));
     })),
     h("div", { class: "muted small stkey" }, h("i", { class: "l" }), T("st_left"), " ", h("i", { class: "r" }), T("st_right"))));
 
@@ -115,11 +133,17 @@ function renderStats() {
     h("div", { class: "muted small" }, [x.m.member_number, x.m.grade, extra].filter(Boolean).join(" · "))));
   const listCard = (title, arr, extra, limit = 8) => {
     const box = h("div", { class: "list" });
-    let shown = 0;
-    const more = h("button", { class: "small", onclick: () => draw(arr.length) }, T("st_more"));
-    const draw = (n) => { box.replaceChildren(...arr.slice(0, n).map((x) => person(x, extra(x)))); shown = n; more.hidden = shown >= arr.length; };
-    draw(limit);
-    return h("div", { class: "card" }, h("h3", {}, `${title} (${arr.length}${T("st_people")})`), arr.length ? box : h("p", { class: "muted" }, T("st_none")), arr.length > limit ? h("p", {}, more) : null);
+    const pg = h("div", { class: "stpager" });
+    let open = false, page = 0;
+    const draw = () => {
+      const rows = open ? arr.slice(page * PAGE, page * PAGE + PAGE) : arr.slice(0, limit);
+      box.replaceChildren(...rows.map((x) => person(x, extra(x))));
+      pager(pg, open ? arr.length : 0, page, (n) => { page = n; draw(); });
+    };
+    draw();
+    const head = h("h3", { class: "sthead" }, h("span", {}, `${title} (${arr.length}${T("st_people")})`),
+      arr.length > limit ? toggle((o) => { open = o; page = 0; draw(); }) : null);
+    return h("div", { class: "card" }, head, arr.length ? box : h("p", { class: "muted" }, T("st_none")), pg);
   };
   const lastTxt = (x) => (x.sinceBuy == null ? `${T("st_never")} · ${T("st_joined")}: ${showDate(x.m.joined_on)}` : `${T("st_last")}: ${showDate(x.m.last_purchase)} (${x.sinceBuy}${T("st_daysAgo")})`);
   main.append(h("h3", { class: "sth" }, T("st_attention")));
@@ -141,11 +165,11 @@ function renderStats() {
   ];
   state.stSort = state.stSort || { key: "team", dir: -1 };
   state.stQ = state.stQ || "";
-  let limit = 30;
+  let open = false, page = 0;
+  const pg = h("div", { class: "stpager" });
   const tbody = h("tbody");
   const head = h("tr");
-  const search = h("input", { type: "search", placeholder: T("st_search"), value: state.stQ, oninput: (e) => { state.stQ = e.target.value; limit = 30; draw(); } });
-  const moreBtn = h("button", { class: "small", onclick: () => { limit += 50; draw(); } }, T("st_more"));
+  const search = h("input", { type: "search", placeholder: T("st_search"), value: state.stQ, oninput: (e) => { state.stQ = e.target.value; page = 0; draw(); } });
   const draw = () => {
     head.replaceChildren(...cols.map(([k, label]) => h("th", { class: state.stSort.key === k ? "on" : "", onclick: () => { state.stSort = { key: k, dir: state.stSort.key === k ? -state.stSort.dir : (k === "name" || k === "grade" ? 1 : -1) }; draw(); } },
       label + (state.stSort.key === k ? (state.stSort.dir > 0 ? " ▲" : " ▼") : ""))));
@@ -153,11 +177,12 @@ function renderStats() {
     const get = cols.find((c) => c[0] === state.stSort.key)[2];
     const rows = all.filter((x) => !q || x.m.name.toLowerCase().includes(q) || (x.m.member_number || "").includes(q))
       .sort((a, b) => { const va = get(a), vb = get(b); return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * state.stSort.dir; });
-    tbody.replaceChildren(...rows.slice(0, limit).map((x) => h("tr", {}, cols.map(([k, , , show]) => h("td", { class: k }, show(x))))));
-    moreBtn.hidden = rows.length <= limit;
+    const shown = open ? rows.slice(page * PAGE, page * PAGE + PAGE) : rows.slice(0, PAGE);
+    tbody.replaceChildren(...shown.map((x) => h("tr", {}, cols.map(([k, , , show]) => h("td", { class: k }, show(x))))));
+    pager(pg, open ? rows.length : 0, page, (n) => { page = n; draw(); });
   };
-  main.append(h("div", { class: "card" }, h("h3", {}, T("st_table")), search,
-    h("div", { class: "sttablewrap" }, h("table", { class: "sttable" }, h("thead", {}, head), tbody)), h("p", {}, moreBtn)));
+  main.append(h("div", { class: "card" }, h("h3", { class: "sthead" }, h("span", {}, `${T("st_table")} (${all.length}${T("st_people")})`), toggle((o) => { open = o; page = 0; draw(); })), search,
+    h("div", { class: "sttablewrap" }, h("table", { class: "sttable" }, h("thead", {}, head), tbody)), pg));
   draw();
 }
 
