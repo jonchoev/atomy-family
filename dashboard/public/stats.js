@@ -131,7 +131,7 @@ function renderStats() {
   // 4) members to look at
   const person = (x, extra) => h("div", { class: "item" }, h("div", { class: "main" }, h("div", { style: "font-weight:600" }, x.m.name),
     h("div", { class: "muted small" }, [x.m.member_number, x.m.grade, extra].filter(Boolean).join(" · "))));
-  const listCard = (title, arr, extra, limit = 8) => {
+  const listCard = (title, arr, extra, limit = 5) => {
     const box = h("div", { class: "list" });
     const pg = h("div", { class: "stpager" });
     let open = false, page = 0;
@@ -149,8 +149,8 @@ function renderStats() {
   main.append(h("h3", { class: "sth" }, T("st_attention")));
   main.append(listCard(T("st_idleList"), idle.sort((a, b) => (b.sinceBuy ?? b.sinceJoin ?? 0) - (a.sinceBuy ?? a.sinceJoin ?? 0)), lastTxt));
   main.append(listCard(T("st_newList"), all.filter((x) => x.sinceJoin != null && x.sinceJoin <= 30).sort((a, b) => a.sinceJoin - b.sinceJoin), (x) => `${T("st_joined")}: ${showDate(x.m.joined_on)}`));
-  main.append(listCard(T("st_growing"), all.filter((x) => x.directNew90 > 0).sort((a, b) => b.directNew90 - a.directNew90 || b.team - a.team), (x) => `+${x.directNew90} · ${T("st_team")} ${fmt(x.team)}`, 5));
-  main.append(listCard(T("st_unverified"), all.filter((x) => x.m.verified === 0), (x) => `${T("st_joined")}: ${showDate(x.m.joined_on)}`, 5));
+  main.append(listCard(T("st_growing"), all.filter((x) => x.directNew90 > 0).sort((a, b) => b.directNew90 - a.directNew90 || b.team - a.team), (x) => `+${x.directNew90} · ${T("st_team")} ${fmt(x.team)}`));
+  main.append(listCard(T("st_unverified"), all.filter((x) => x.m.verified === 0), (x) => `${T("st_joined")}: ${showDate(x.m.joined_on)}`));
 
   // 5) per-member table
   const cols = [
@@ -177,7 +177,7 @@ function renderStats() {
     const get = cols.find((c) => c[0] === state.stSort.key)[2];
     const rows = all.filter((x) => !q || x.m.name.toLowerCase().includes(q) || (x.m.member_number || "").includes(q))
       .sort((a, b) => { const va = get(a), vb = get(b); return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * state.stSort.dir; });
-    const shown = open ? rows.slice(page * PAGE, page * PAGE + PAGE) : rows.slice(0, PAGE);
+    const shown = open ? rows.slice(page * PAGE, page * PAGE + PAGE) : rows.slice(0, 5);
     tbody.replaceChildren(...shown.map((x) => h("tr", {}, cols.map(([k, , , show]) => h("td", { class: k }, show(x))))));
     pager(pg, open ? rows.length : 0, page, (n) => { page = n; draw(); });
   };
