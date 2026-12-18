@@ -81,6 +81,74 @@ function pager(box, total, page, go) {
   box.replaceChildren(btn("‹", page - 1, T("st_prev")), h("span", {}, `${page + 1} / ${pages}`), btn("›", page + 1, T("st_next")));
 }
 
+// Hover a name: quick look at the Atomy # and contact info. Click a name: a popup with everything we know.
+Object.assign(TEXT.ko, { st_noContact: "연락처 없음", st_status: "상태", st_activeYes: "활동 중 (90일 내 구매)", st_activeNo: "90일 넘게 구매 없음", st_periodPv: "이번 기간 PV (본인 / 전체)", st_teamNew: "팀에 최근 90일 가입", st_directNew: "바로 아래 최근 90일 가입", st_verified: "인증", st_yes: "예", st_no: "아니요", st_under: "위 사람", st_side: "위치", st_showTree: "가계도에서 보기", st_close: "닫기", st_tapHint: "이름을 누르면 자세히 볼 수 있어요." });
+Object.assign(TEXT.en, { st_noContact: "No contact info", st_status: "Status", st_activeYes: "Active (bought in 90 days)", st_activeNo: "No purchase in 90+ days", st_periodPv: "This period PV (own / total)", st_teamNew: "Joined their team in 90 days", st_directNew: "Placed directly under in 90 days", st_verified: "Verified", st_yes: "Yes", st_no: "No", st_under: "Under", st_side: "Side", st_showTree: "Show in tree", st_close: "Close", st_tapHint: "Click a name to see details." });
+const contactOf = (m) => (typeof contactFor === "function" ? contactFor(m) : null);
+const contactLines = (m) => { const c = contactOf(m); return c ? [c.phone, c.email, c.kakao_name && `Kakao: ${c.kakao_name}`].filter(Boolean) : []; };
+let peekTimer = null;
+function peekHide() { clearTimeout(peekTimer); const p = document.getElementById("stpeek"); if (p) p.hidden = true; }
+function peekShow(x, el) {
+  if (matchMedia("(hover: none)").matches) return;
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(() => {
+    let p = document.getElementById("stpeek");
+    if (!p) { p = h("div", { id: "stpeek", class: "stpeek" }); document.body.append(p); }
+    const lines = contactLines(x.m);
+    p.replaceChildren(h("b", {}, x.m.name), h("div", {}, "Atomy #" + (x.m.member_number || "—")),
+      ...(lines.length ? lines.map((l) => h("div", {}, l)) : [h("div", { class: "muted" }, T("st_noContact"))]),
+      h("div", { class: "muted small" }, T("st_tapHint")));
+    p.hidden = false;
+    const r = el.getBoundingClientRect(), w = p.offsetWidth, ht = p.offsetHeight;
+    let left = Math.min(r.left + 20, innerWidth - w - 10), top = r.bottom + 6;
+    if (top + ht > innerHeight - 10) top = r.top - ht - 6;
+    p.style.left = Math.max(10, left) + "px"; p.style.top = Math.max(10, top) + "px";
+  }, 150);
+}
+function personPopup(x, A) {
+  peekHide();
+  const m = x.m, c = contactOf(m), parent = A.ms.find((p) => p.id === m.parent_id);
+  const side = A.legs.left && A.legs.left.ids.has(m.id) ? T("st_left") : A.legs.right && A.legs.right.ids.has(m.id) ? T("st_right") : "–";
+  const ago = (n) => (n == null ? "" : ` (${fmt(n)}${T("st_daysAgo")})`);
+  const rows = [
+    [T("st_status"), x.active ? T("st_activeYes") : T("st_activeNo")],
+    [T("st_joined"), showDate(m.joined_on) + ago(x.sinceJoin)],
+    [T("st_last"), x.sinceBuy == null ? T("st_never") : showDate(m.last_purchase) + ago(x.sinceBuy)],
+    [T("st_pv"), fmt(m.total_pv)],
+    m.own_period_pv != null || m.period_pv != null ? [T("st_periodPv"), `${fmt(m.own_period_pv)} / ${fmt(m.period_pv)}`] : null,
+    [T("st_team"), fmt(x.team)],
+    [T("st_teamActive"), x.team ? `${fmt(x.teamActive)} (${Math.round((x.teamActive / x.team) * 100)}%)` : "0"],
+    [T("st_teamPvCol"), fmt(x.teamPv)],
+    [T("st_teamNew"), fmt(x.teamNew90)],
+    [T("st_directNew"), fmt(x.directNew90)],
+    [T("st_under"), parent ? parent.name : "–"],
+    [T("st_side"), side],
+    [T("st_verified"), m.verified === 0 ? T("st_no") : m.verified === 1 ? T("st_yes") : "–"],
+  ];
+  const dlg = h("dialog", { class: "stdlg", onclick: (e) => { if (e.target === dlg) dlg.close(); }, onclose: () => dlg.remove() });
+  dlg.append(h("div", { class: "stdlg-in" },
+    h("div", { class: "row" }, h("h2", { style: "margin:0;flex:1" }, m.name), h("button", { class: "small ghost", onclick: () => dlg.close(), "aria-label": T("st_close") }, "✕")),
+    h("div", { class: "muted" }, ["Atomy #" + (m.member_number || "—"), m.grade, m.position].filter(Boolean).join(" · ")),
+    h("div", { class: "stdlg-contact" }, contactLines(m).length ? contactLines(m).join(" · ") : h("span", { class: "muted" }, T("st_noContact"))),
+    h("table", { class: "stdlg-t" }, h("tbody", {}, rows.filter(Boolean).map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v))))),
+    h("div", { class: "row", style: "margin-top:12px;flex-wrap:wrap" },
+      h("button", { class: "small", onclick: () => { navigator.clipboard?.writeText(m.member_number || ""); toast("✓ " + (m.member_number || "")); } }, T("copy")),
+      c && c.phone ? h("a", { class: "btn small", href: smsLink(c.phone, "") }, T("sendText")) : null,
+      c && c.email ? h("a", { class: "btn small", href: "mailto:" + c.email }, T("email")) : null,
+      h("span", { class: "spacer" }),
+      h("button", { class: "small primary", onclick: () => { dlg.close(); localStorage.setItem("dash-tab", "tree"); showInTree(m.id); } }, T("st_showTree")))));
+  document.body.append(dlg); dlg.showModal();
+}
+function hookPerson(el, x, A) {
+  el.classList.add("stp");
+  el.tabIndex = 0;
+  el.addEventListener("mouseenter", () => peekShow(x, el));
+  el.addEventListener("mouseleave", peekHide);
+  el.addEventListener("click", () => personPopup(x, A));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") personPopup(x, A); });
+  return el;
+}
+
 function renderStats() {
   const main = $("#main"); main.classList.add("wide");
   const A = analyze();
@@ -129,8 +197,8 @@ function renderStats() {
     h("div", { class: "muted small stkey" }, h("i", { class: "l" }), T("st_left"), " ", h("i", { class: "r" }), T("st_right"))));
 
   // 4) members to look at
-  const person = (x, extra) => h("div", { class: "item" }, h("div", { class: "main" }, h("div", { style: "font-weight:600" }, x.m.name),
-    h("div", { class: "muted small" }, [x.m.member_number, x.m.grade, extra].filter(Boolean).join(" · "))));
+  const person = (x, extra) => hookPerson(h("div", { class: "item" }, h("div", { class: "main" }, h("div", { style: "font-weight:600" }, x.m.name),
+    h("div", { class: "muted small" }, [x.m.member_number, x.m.grade, extra].filter(Boolean).join(" · ")))), x, A);
   const listCard = (title, arr, extra, limit = 5) => {
     const box = h("div", { class: "list" });
     const pg = h("div", { class: "stpager" });
@@ -178,7 +246,7 @@ function renderStats() {
     const rows = all.filter((x) => !q || x.m.name.toLowerCase().includes(q) || (x.m.member_number || "").includes(q))
       .sort((a, b) => { const va = get(a), vb = get(b); return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * state.stSort.dir; });
     const shown = open ? rows.slice(page * PAGE, page * PAGE + PAGE) : rows.slice(0, 5);
-    tbody.replaceChildren(...shown.map((x) => h("tr", {}, cols.map(([k, , , show]) => h("td", { class: k }, show(x))))));
+    tbody.replaceChildren(...shown.map((x) => hookPerson(h("tr", {}, cols.map(([k, , , show]) => h("td", { class: k }, show(x)))), x, A)));
     pager(pg, open ? rows.length : 0, page, (n) => { page = n; draw(); });
   };
   main.append(h("div", { class: "card" }, h("h3", { class: "sthead" }, h("span", {}, `${T("st_table")} (${all.length}${T("st_people")})`), toggle((o) => { open = o; page = 0; draw(); })), search,
