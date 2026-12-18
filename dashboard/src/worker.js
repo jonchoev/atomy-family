@@ -40,6 +40,8 @@ async function route(request, env, url, email) {
 
   if (resource === "me") return json({ email });
 
+  if (resource === "gcal") return gcalRoute(request, env, url, idRaw, parts[3]);
+
   if (resource === "news" && method === "GET") return json(await atomyNews(url.searchParams.has("fresh"), db));
   if (resource === "seminars" && method === "GET") return atomySeminars(url, idRaw === "day");
 
@@ -317,4 +319,83 @@ function b64urlBytes(s) {
 }
 function b64urlText(s) {
   return new TextDecoder().decode(b64urlBytes(s));
+}
+
+// ---- Mom's Google Calendar (OAuth). The client ID is public; the secret lives in Cloudflare as GOOGLE_CLIENT_SECRET.
+// The refresh token is kept in settings under cache_gcal, which /api/settings never returns.
+const GOOGLE_CLIENT_ID = "143284635236-a1r4mnofqebd9q8nm082sgg997h975sh.apps.googleusercontent.com";
+const GCAL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+async function gcalGet(db) { const r = await db.prepare("SELECT value FROM settings WHERE key = 'cache_gcal'").first(); try { return r ? JSON.parse(r.value) : null; } catch { return null; } }
+async function gcalPut(db, v) { await db.prepare("INSERT INTO settings (key, value) VALUES ('cache_gcal', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(v)).run(); }
+async function gcalToken(env, db) {
+  const g = await gcalGet(db);
+  if (!g || !g.refresh) return null;
+  if (g.access && g.exp > Date.now() + 60000) return g.access;
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET || "", refresh_token: g.refresh, grant_type: "refresh_token" }) });
+  const t = await r.json();
+  if (!r.ok || !t.access_token) { if (t.error === "invalid_grant") await gcalPut(db, { ...g, refresh: null, broken: true }); return null; }
+  await gcalPut(db, { ...g, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 });
+  return t.access_token;
+}
+async function gcalRoute(request, env, url, what, id) {
+  const db = env.DB, method = request.method;
+  const redirect = url.origin + "/api/gcal/callback";
+  if (what === "status") {
+    const g = await gcalGet(db);
+    return json({ ready: !!env.GOOGLE_CLIENT_SECRET, connected: !!(g && g.refresh), broken: !!(g && g.broken), calendar: g && g.calendar || null });
+  }
+  if (what === "connect") {
+    if (!env.GOOGLE_CLIENT_SECRET) return json({ error: "GOOGLE_CLIENT_SECRET is not set in Cloudflare yet" }, 503);
+    const state = crypto.randomUUID();
+    await db.prepare("INSERT INTO settings (key, value) VALUES ('cache_gcal_state', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(state).run();
+    const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: "code", scope: "https://www.googleapis.com/auth/calendar.events", access_type: "offline", prompt: "consent", include_granted_scopes: "true", state });
+    return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + q, 302);
+  }
+  if (what === "callback") {
+    const done = (msg) => Response.redirect(url.origin + "/?gcal=" + msg, 302);
+    const saved = await db.prepare("SELECT value FROM settings WHERE key = 'cache_gcal_state'").first();
+    if (!saved || saved.value !== url.searchParams.get("state")) return done("badstate");
+    if (url.searchParams.get("error") || !url.searchParams.get("code")) return done("denied");
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ code: url.searchParams.get("code"), client_id: env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET || "", redirect_uri: redirect, grant_type: "authorization_code" }) });
+    const t = await r.json();
+    if (!r.ok || !t.refresh_token) { console.error("gcal token", t); return done("failed"); }
+    const g = { refresh: t.refresh_token, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 };
+    try { const l = await (await fetch(GCAL + "?maxResults=1", { headers: { Authorization: "Bearer " + t.access_token } })).json(); g.calendar = l.summary || null; g.tz = l.timeZone || null; } catch {}
+    await gcalPut(db, g);
+    await db.prepare("DELETE FROM settings WHERE key = 'cache_gcal_state'").run();
+    return done("ok");
+  }
+  if (what === "disconnect" && method === "POST") {
+    const g = await gcalGet(db);
+    if (g && g.refresh) { try { await fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(g.refresh), { method: "POST" }); } catch {} }
+    await db.prepare("DELETE FROM settings WHERE key = 'cache_gcal'").run();
+    return json({ ok: true });
+  }
+  if (what === "events") {
+    const token = await gcalToken(env, db);
+    if (!token) return json({ error: "not connected" }, 409);
+    const auth = { Authorization: "Bearer " + token };
+    if (method === "GET") {
+      const q = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", maxResults: "250", timeMin: url.searchParams.get("from"), timeMax: url.searchParams.get("to") });
+      const r = await fetch(GCAL + "?" + q, { headers: auth });
+      const d = await r.json();
+      if (!r.ok) return json({ error: d.error && d.error.message || "Google error" }, 502);
+      return json({ timeZone: d.timeZone, items: (d.items || []).filter((e) => e.status !== "cancelled").map((e) => ({ id: e.id, title: e.summary || "", start: e.start, end: e.end, location: e.location || "", description: e.description || "", link: e.htmlLink })) });
+    }
+    if (method === "POST") {
+      const b = await request.json();
+      if (!b.title || !b.start || !b.end) return json({ error: "Title and date are required" }, 400);
+      const ev = { summary: String(b.title).slice(0, 300), location: b.location || undefined, description: b.description || undefined, start: b.start, end: b.end };
+      const r = await fetch(GCAL, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(ev) });
+      const d = await r.json();
+      if (!r.ok) return json({ error: d.error && d.error.message || "Google error" }, 502);
+      return json({ id: d.id, link: d.htmlLink });
+    }
+    if (method === "DELETE" && id) {
+      const r = await fetch(GCAL + "/" + encodeURIComponent(id), { method: "DELETE", headers: auth });
+      if (!r.ok && r.status !== 410) return json({ error: "Google error" }, 502);
+      return json({ ok: true });
+    }
+  }
+  return json({ error: "Not found" }, 404);
 }
